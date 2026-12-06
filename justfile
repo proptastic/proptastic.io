@@ -43,6 +43,11 @@ capture *repository:
 sync-cli *checkout:
     sh scripts/sync-cli.sh "$@"
 
+# Pins the Rust samples from proptastic-rs's docs crate: just pin-rust [commit or branch]
+[group('outputs')]
+pin-rust *ref:
+    sh scripts/pin-rust.sh "$@"
+
 # Merges a pull request once its checks pass: just merge 7 body.txt [--admin]
 [group('merge')]
 merge N *body:

@@ -101,7 +101,7 @@ button {
 .light .tg { color: #4d6b1f; }
 
 /* A terminal line that wraps under itself (lib/ansi.ts, hang). */
-.hang .l { display: block; white-space: pre-wrap; padding-left: calc(var(--h) * 1ch); text-indent: calc(var(--h) * -1ch); }
+.hang .l { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc(var(--h) * 1ch); text-indent: calc(var(--h) * -1ch); }
 .hang .l:empty::before { content: ' '; }
 .hang .rule { white-space: pre; overflow: hidden; }
 .hang .nb { white-space: nowrap; }
@@ -152,3 +152,10 @@ dialog.full::backdrop { background: #141213; }
 
 /* hidden wins over a panel's inline display, and the library line not chosen. */
 [hidden] { display: none !important; }
+
+/* The editions: a part with a side for each shows the chosen one's (Ed.astro), the home edition's
+   without JavaScript, by the rules Site.astro makes from the list; the switch (EditionSwitch.astro) is a pair of pills. */
+.ed { display: contents; }
+.edition-switch { display: inline-flex; gap: 4px; }
+.edition-switch button { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--off); background: transparent; color: var(--off); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.edition-switch button[aria-pressed='true'] { border-color: var(--on); background: var(--on); color: var(--ground); }

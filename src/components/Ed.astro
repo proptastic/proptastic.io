@@ -1,0 +1,17 @@
+---
+// A part of the page with a side for each edition, `<Ed><Fragment slot="java">…</Fragment>
+// <Fragment slot="rust">…</Fragment></Ed>`: the side of the edition chosen shows, the home
+// edition's without JavaScript. Each side is laid out as if the wrapper weren't there.
+import { EDITIONS } from '../lib/editions';
+
+interface Props {
+  /** The wrapper's element: a span inside a line of text, else a div. */
+  inline?: boolean;
+}
+const Tag = Astro.props.inline ? 'span' : 'div';
+for (const { id } of EDITIONS) {
+  if (!Astro.slots.has(id)) throw new Error(`<Ed> has no side for ${id}`);
+}
+---
+
+{EDITIONS.map(({ id }) => <Tag class="ed" data-ed={id}><slot name={id} /></Tag>)}
