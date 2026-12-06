@@ -13,9 +13,9 @@ export const INSTALL = 'curl -fsSL https://proptastic.io/install.sh | sh';
 
 /**
  * Umami, the same self-hosted, cookie-free analytics as mutastic.io and docs.proptastic.io.
- * `website` is proptastic.io's website id there: empty until that website is made in Umami
- * (README.md, "Analytics"), and while it's empty the page loads no script and counts nothing.
+ * `website` is proptastic.io's website id there. If it is ever emptied
+ * (README.md, "Analytics"), the page loads no script and counts nothing.
  * Counted only on proptastic.io itself, never on a preview, and never from a browser that sends
  * Do Not Track (Site.astro's data-do-not-track).
  */
-export const UMAMI = { script: 'https://umami.wazolabs.co/script.js', website: '' };
+export const UMAMI = { script: 'https://umami.wazolabs.co/script.js', website: '74b6c938-d32f-4bc4-be5f-0422bc7133cf' };
