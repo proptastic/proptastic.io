@@ -69,3 +69,30 @@ export function cliHtml(text: string): string {
     })
     .join('\n');
 }
+
+// The Rust edition's samples, pinned from proptastic-rs's docs crate (scripts/pin-rust.sh): its
+// snippets are code its tests compile and run, its outputs what those tests printed. The copy must
+// be what the pin names, so a hand edit fails the build.
+import pin from '../captures/rust/pin.json';
+import rustRaw from '../captures/rust/rust.json?raw';
+import { createHash } from 'node:crypto';
+
+const RUST = JSON.parse(rustRaw) as { snippets: Record<string, string>; outputs: Record<string, string> };
+const rustSum = createHash('sha256').update(rustRaw).digest('hex');
+if (rustSum !== pin.sha256) {
+  throw new Error(`src/captures/rust/rust.json isn't the copy pin.json names (${rustSum}): sh scripts/pin-rust.sh`);
+}
+
+/** The Rust snippet `name`, as it ran. */
+export function rustSnippet(name: string): string {
+  const text = RUST.snippets[name];
+  if (text === undefined) throw new Error(`no Rust snippet ${name}: sh scripts/pin-rust.sh`);
+  return text.replace(/\n$/, '');
+}
+
+/** What the Rust property captured as `name` printed, with its escapes. */
+export function rustOutput(name: string): string {
+  const text = RUST.outputs[name];
+  if (text === undefined) throw new Error(`no Rust capture ${name}: sh scripts/pin-rust.sh`);
+  return text.replace(/\n$/, '');
+}

@@ -8,7 +8,8 @@ import '../styles/site.css';
 import Attention from '../components/Attention.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { UMAMI } from '../site';
+import { EDITIONS, HOME, STORED } from '../lib/editions';
+import { DOCS, UMAMI } from '../site';
 
 interface Props {
   title: string;
@@ -17,6 +18,11 @@ interface Props {
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = new URL('/card.png', Astro.site);
+// Each edition's sides hide while another is chosen; the home edition's show without JavaScript.
+const editionCss = EDITIONS.map(({ id }) =>
+  `:root${id === HOME ? '[data-edition]' : ''}:not([data-edition='${id}']) .ed[data-ed='${id}'] { display: none; }`,
+).join('\n');
+const labels = Object.fromEntries(EDITIONS.map(({ id, label }) => [id, label]));
 ---
 
 <!doctype html>
@@ -39,6 +45,55 @@ const card = new URL('/card.png', Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={card} />
     <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={editionCss}></style>
+    <script is:inline define:vars={{ labels, home: HOME, stored: STORED, docs: DOCS }}>
+      // The chosen edition, kept as the docs keep it: the label under Starlight's key. A link from
+      // the docs may carry one, ?edition=rust. It goes on the root before the page shows, so the
+      // other edition's side never flashes; a switch changes it, and every switch, at once.
+      const ids = Object.fromEntries(Object.entries(labels).map(([id, label]) => [label, id]));
+      const read = () => {
+        try {
+          return ids[localStorage.getItem(stored)] ?? home;
+        } catch {
+          return home;
+        }
+      };
+      const show = (id) => {
+        document.documentElement.dataset.edition = id;
+        for (const button of document.querySelectorAll('[data-edition-choice]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.editionChoice === id));
+        }
+      };
+      const asked = new URLSearchParams(location.search).get('edition');
+      if (asked && labels[asked]) {
+        try {
+          localStorage.setItem(stored, labels[asked]);
+        } catch {}
+      }
+      show(read());
+      document.addEventListener('DOMContentLoaded', () => show(read()));
+      document.addEventListener('click', (event) => {
+        const choice = event.target.closest?.('[data-edition-choice]');
+        if (choice) {
+          try {
+            localStorage.setItem(stored, labels[choice.dataset.editionChoice]);
+          } catch {}
+          show(choice.dataset.editionChoice);
+          return;
+        }
+        // A link to the docs takes a choice made along, as the docs' storage is their own.
+        const link = event.target.closest?.('a[href]');
+        let id = null;
+        try {
+          id = ids[localStorage.getItem(stored)];
+        } catch {}
+        if (link && id && link.href.startsWith(docs)) {
+          const url = new URL(link.href);
+          url.searchParams.set('edition', id);
+          link.href = url.toString();
+        }
+      }, true);
+    </script>
     {UMAMI.website && <script is:inline defer src={UMAMI.script} data-website-id={UMAMI.website} data-domains="proptastic.io" data-do-not-track="true" />}
   </head>
   <body>

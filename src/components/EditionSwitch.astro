@@ -1,0 +1,21 @@
+---
+// The edition switch: Java or Rust, for every sample on the page at once, and for the docs, which
+// keep the choice under the same key with the same labels (src/lib/editions.ts). The script that
+// keeps it is in the head (Site.astro), so the page never shows the other edition first.
+import { EDITIONS, HOME } from '../lib/editions';
+
+interface Props {
+  /** On a dark part of the page. */
+  dark?: boolean;
+}
+const { dark } = Astro.props;
+const on = dark ? '#f7f5f4' : '#191413';
+const off = dark ? '#d4cecd' : '#3d3532';
+const ground = dark ? '#141213' : '#fbf9f7';
+---
+
+<div role="group" aria-label="Edition" class="edition-switch" style={`--on: ${on}; --off: ${off}; --ground: ${ground}`}>
+{EDITIONS.map(({ id, label }) => (
+<button type="button" data-edition-choice={id} aria-pressed={id === HOME ? 'true' : 'false'}>{label}</button>
+))}
+</div>

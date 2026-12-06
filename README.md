@@ -20,6 +20,7 @@ just build        # into dist/
 just preview      # dist/ as it will be served
 just capture      # run the examples again and keep what they print (Outputs, below)
 just sync-cli     # the command's outputs and the installers, from ../proptastic
+just pin-rust     # the Rust samples, from proptastic-rs's docs crate at a commit
 just icons        # after changing the art in public/pom/
 ```
 
@@ -67,6 +68,14 @@ The `proptastic` command's outputs (`src/captures/cli/`) are the docs' captures 
 pinned to one of its commits in `pin.json`; `just sync-cli` copies them, and the installers, from a
 proptastic checkout. They aren't captured here, so the site and the docs always show the same
 run.
+
+The Rust samples, each sample's other side (Java or Rust, as the switch says), aren't captured
+here either. proptastic-rs's docs crate holds them, code its tests compile and run and what those
+tests printed, and exports them as `docs/rust.json`, which proptastic's docs pin too.
+`just pin-rust [commit]` copies it to `src/captures/rust/` and writes `pin.json` with the commit
+and the copy's SHA-256; the build fails if the copy isn't what the pin names, or if the page asks
+for a name it hasn't got. The switch keeps its choice as the docs do, under Starlight's key for
+their synced tabs, and a link to the docs carries it as `?edition=rust`.
 
 ## Analytics events
 
