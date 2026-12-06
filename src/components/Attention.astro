@@ -1,0 +1,107 @@
+---
+// Where on a page people spend time, for Umami (README.md, "Analytics events"). Two events, each
+// sent as it happens, at most once per threshold per page view:
+//
+// - section-time { section, seconds }: a [data-section] has been in view for 3, 15 or 60 seconds
+//   in all. In view means at least half of it is on screen, or, for a section taller than that
+//   allows, it covers the middle of the screen. A hidden tab doesn't count.
+// - scroll-depth { percent }: the bottom of the screen has reached 25, 50, 75 or 100% of the page.
+//
+// Observers only: nothing runs on scroll, nothing is stored, and with no Umami it does nothing.
+---
+
+<script>
+  type Umami = { track: (event: string, data?: object) => void };
+  const umami = () => (window as unknown as { umami?: Umami }).umami;
+  const count = (event: string, data: Record<string, string | number>) => {
+    try {
+      umami()?.track(event, data);
+    } catch {
+      // Not counted, then.
+    }
+  };
+
+  const THRESHOLDS = [3, 15, 60];
+  const DEPTHS = [25, 50, 75, 100];
+
+  function sectionTime() {
+    type Section = { name: string; half: boolean; middle: boolean; total: number; since: number | null; next: number };
+    const sections = new Map<Element, Section>();
+    for (const element of document.querySelectorAll<HTMLElement>('[data-section]')) {
+      sections.set(element, { name: element.dataset.section ?? '', half: false, middle: false, total: 0, since: null, next: 0 });
+    }
+    if (sections.size === 0) return;
+    let timer: number | undefined;
+
+    // Brings every section's time up to now, sends what crossed a threshold, and wakes up again
+    // when the next one is due.
+    const update = () => {
+      const now = performance.now();
+      let due = Infinity;
+      for (const section of sections.values()) {
+        if (section.since !== null) section.total += now - section.since;
+        while (section.next < THRESHOLDS.length && section.total >= THRESHOLDS[section.next] * 1000) {
+          count('section-time', { section: section.name, seconds: THRESHOLDS[section.next] });
+          section.next++;
+        }
+        const counting = (section.half || section.middle) && !document.hidden && section.next < THRESHOLDS.length;
+        section.since = counting ? now : null;
+        if (counting) due = Math.min(due, THRESHOLDS[section.next] * 1000 - section.total);
+      }
+      window.clearTimeout(timer);
+      timer = due === Infinity ? undefined : window.setTimeout(update, Math.max(0, due) + 20);
+    };
+
+    const watch = (key: 'half' | 'middle', options: IntersectionObserverInit) => {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          const section = sections.get(entry.target);
+          if (section) section[key] = key === 'half' ? entry.intersectionRatio >= 0.5 : entry.isIntersecting;
+        }
+        update();
+      }, options);
+      sections.forEach((_, element) => observer.observe(element));
+    };
+    watch('half', { threshold: 0.5 });
+    // A line across the middle of the screen: a section crossing it fills at least half of it.
+    watch('middle', { rootMargin: '-50% 0px -50% 0px' });
+    document.addEventListener('visibilitychange', update);
+  }
+
+  function scrollDepth() {
+    // A marker from each depth to the foot of the page: it's on screen once the bottom of the
+    // screen passes that depth, however fast the page scrolled or jumped there.
+    document.body.style.position ||= 'relative';
+    const markers = new Map<Element, number>();
+    for (const percent of DEPTHS) {
+      const marker = document.createElement('div');
+      marker.setAttribute('aria-hidden', 'true');
+      marker.style.cssText = `position: absolute; left: 0; width: 1px; top: calc(${percent}% - 2px); bottom: 0; pointer-events: none; visibility: hidden`;
+      document.body.append(marker);
+      markers.set(marker, percent);
+    }
+    let reached = 0;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const percent = markers.get(entry.target) ?? 0;
+        if (!entry.isIntersecting || percent <= reached) continue;
+        // Jumping to the foot of the page passed the depths above it too.
+        for (const depth of DEPTHS) if (depth > reached && depth <= percent) count('scroll-depth', { percent: depth });
+        reached = percent;
+      }
+      markers.forEach((depth, marker) => {
+        if (depth <= reached) observer.unobserve(marker);
+      });
+    });
+    markers.forEach((_, marker) => observer.observe(marker));
+  }
+
+  // Umami's script is deferred, so it's there by the load event, or it isn't coming.
+  const start = () => {
+    if (!umami() || !('IntersectionObserver' in window)) return;
+    sectionTime();
+    scrollDepth();
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+</script>

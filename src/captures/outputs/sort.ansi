@@ -1,0 +1,6 @@
+expected: <2> but was: <1>
+
+[1msortKeepsSize[0m [1;31mfailed[0m after 1 try (seed [36m0x5eed[0m)
+  [2mshrunk counterexample:[0m [1mxs = [0, 0][0m
+                 [2mpin it:[0m [36m.example(List.of(0, 0))[0m
+                  [2mrerun:[0m [36mPROPTASTIC_SEED=0x5eed ./gradlew test --tests 'SortTest.sortKeepsSize'[0m
