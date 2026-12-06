@@ -112,12 +112,10 @@ Cloudflare. Until the two secrets below are set, each run builds the site and sa
 deploy. Once:
 
 1. **The secrets**, on this repository, the same values as proptastic's docs deploy with. From
-   Bitwarden, so a value is never typed (`.github/secrets.yml` says why not `gh-secrets-bw`):
+   Bitwarden, so a value is never typed; `.github/secrets.yml` names the items:
    ```sh
-   bw get item cloudflare.pages.token | jq -r '.fields[] | select(.name == "token") | .value' \
-     | gh secret set CLOUDFLARE_API_TOKEN --repo proptastic/proptastic.io
-   bw get item cloudflare.pages.token | jq -r '.fields[] | select(.name == "account-id") | .value' \
-     | gh secret set CLOUDFLARE_ACCOUNT_ID --repo proptastic/proptastic.io
+   gh-secrets-bw check --repo proptastic/proptastic.io   # read only: what's wrong, what to set
+   gh-secrets-bw sync  --repo proptastic/proptastic.io   # check again, then set both
    ```
    The next run of the workflow makes the project and deploys (`gh workflow run deploy.yml`).
 2. **Umami**: add a website for `proptastic.io` in Umami and put its id in `UMAMI.website`.
