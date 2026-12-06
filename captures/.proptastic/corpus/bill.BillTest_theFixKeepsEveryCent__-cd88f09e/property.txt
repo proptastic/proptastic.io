@@ -1,0 +1,3 @@
+key=bill.BillTest#theFixKeepsEveryCent()
+domain=62e6778675982289
+shape=longs[0,100000],integers[1,12]

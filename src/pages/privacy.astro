@@ -1,0 +1,58 @@
+---
+// /privacy/: what proptastic.io records about the people who visit it, and how to turn it off. The
+// same policy as docs.proptastic.io's own page, for this site. It has to stay true: a change to
+// what Umami counts (src/site.ts, Attention.astro, README.md's "Analytics") changes this page too.
+import Site from '../layouts/Site.astro';
+import { DOCS, REPOSITORY } from '../site';
+
+const code = 'font-family: var(--mono); font-size: 0.9em; background: #f4f0ed; padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere';
+const h2 = 'margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em';
+const p = 'margin: 0; color: #3d3532';
+const block = 'display: flex; flex-direction: column; gap: 12px';
+---
+
+<Site title="Privacy — proptastic" description="What proptastic.io records when you visit it, and how to turn that off.">
+<section data-section="privacy" style="max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 15px; font-weight: 700; color: #9e1b34">Privacy</p>
+<h1 style="margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 800">What does this site record about you?</h1>
+<p style="margin: 0; font-size: 19px; color: #3d3532">Very little, and nothing that says who you are. We use it to see what people read and where they lose interest, not to know who's visiting.</p>
+</div>
+
+<div style={block}>
+<h2 style={h2}>No cookies, nothing that follows you</h2>
+<p style={p}>This site sets no cookies. It has no ads, no tracking pixels and nothing that follows you from one site to another.</p>
+</div>
+
+<div style={block}>
+<h2 style={h2}>What's counted</h2>
+<p style={p}>The site counts its visits with <a href="https://umami.is">Umami</a>, analytics without cookies, on our own Umami instance, not a third-party analytics or ad service. For each page you open, it counts:</p>
+<ul style="margin: 0; padding-left: 1.25em; color: #3d3532; display: flex; flex-direction: column; gap: 6px">
+<li>the page, and the page you came from, if your browser says;</li>
+<li>your browser, operating system and kind of device, your screen size and your language;</li>
+<li>roughly where you are: the country, sometimes the region or city, worked out from your IP address.</li>
+</ul>
+<p style={p}>Umami uses your IP address to work out where a visit comes from and to tell one visit from another, and doesn't keep it. It knows no name, email or account, and what it keeps can't link a visit here to you or to anything you do elsewhere.</p>
+<p style={p}>It also counts two things you do on a page, so we can see what gets read: how long each part of the page stays on screen, and how far down it you scroll. Each is a count, not a recording of your visit: nothing you type is sent.</p>
+</div>
+
+<div style={block}>
+<h2 style={h2}>What isn't kept</h2>
+<p style={p}>The counts are totals. Since nothing kept can identify you, there's nothing about you to look up or delete.</p>
+</div>
+
+<div style={block}>
+<h2 style={h2}>Turning it off</h2>
+<p style={p}>Umami stops counting your visits to this site once your browser has this set. Open your browser's developer console on any page here and enter:</p>
+<pre style="margin: 0; background: #141213; color: #f7f5f4; padding: 16px 20px; border-radius: 12px; overflow-x: auto; font-size: 15px"><code>localStorage.setItem('umami.disabled', 1);</code></pre>
+<p style={p}>It holds for this site, in this browser, until you clear the site's data or enter <code style={code}>localStorage.removeItem('umami.disabled')</code>. The page still loads Umami's script, but it sends nothing about your visit. A content blocker that blocks Umami works too, and so does Do Not Track: if your browser sends it, Umami counts nothing on this site.</p>
+</div>
+
+<div style={block}>
+<h2 style={h2}>Who sees it</h2>
+<p style={p}>What Umami records is for this project, to make the site better. It isn't sold, and it isn't shared. The pages are served by Cloudflare Pages.</p>
+<p style={p}>The docs, at <a href={`${DOCS}/`}>docs.proptastic.io</a>, are a site of their own, and <a href={`${DOCS}/privacy/`}>their privacy page</a> says what they record.</p>
+<p style={p}>Questions about any of this are welcome in <a href={`${REPOSITORY}/issues`}>proptastic's GitHub issues</a>.</p>
+</div>
+</section>
+</Site>

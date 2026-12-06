@@ -1,0 +1,53 @@
+# proptastic.io: built on every push and pull request, and deployed to Cloudflare Pages, project
+# `proptastic-site`, as mutastic.io's deploy.yml deploys mutastic.io. main is the site itself; any
+# other branch, or a pull request, deploys to a preview at <branch>.proptastic-site.pages.dev.
+#
+# Until the two secrets README.md names (Hosting) are set, the deploy step is skipped and says so,
+# and the job passes, as proptastic's docs.yml does: the site is still built, so a broken build
+# still fails. Actions are pinned to a commit: a tag can be moved.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A pull request's new push cancels the run for its last one, which no one will read. Every other
+# run has a group of its own, so a run of main is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Say why nothing was deployed
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: |
+          echo "::notice title=Site not deployed::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID aren't set, so the site was built but not deployed (README.md, Hosting)."
+      - name: Deploy to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          # The project is made on the first deploy, with main as its production branch; after that,
+          # creating it fails because it exists, and the deploy goes ahead.
+          npx --yes wrangler@4.151.1 pages project create proptastic-site --production-branch=main \
+            || echo "proptastic-site already exists"
+          npx --yes wrangler@4.151.1 pages deploy dist --project-name=proptastic-site --branch="$BRANCH"

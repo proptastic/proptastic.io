@@ -1,0 +1,25 @@
+---
+import { DOCS, MUTASTIC, REPOSITORY, REPOSITORY_CLI, SPECTASTIC } from '../site';
+
+const links = [
+  { href: `${DOCS}/`, label: 'Docs' },
+  { href: `${DOCS}/cheatsheet/`, label: 'Cheatsheet' },
+  { href: `${DOCS}/patterns/`, label: 'Patterns' },
+  { href: `${DOCS}/editions/`, label: 'Editions' },
+  { href: '/privacy/', label: 'Privacy' },
+  { href: REPOSITORY, label: 'GitHub: Java' },
+  { href: REPOSITORY_CLI, label: 'GitHub: command line' },
+  { href: MUTASTIC, label: 'mutastic' },
+  { href: SPECTASTIC, label: 'spectastic' },
+];
+---
+
+<footer style="padding: 40px clamp(20px, 5vw, 80px); font-size: 15px; color: #5f5651">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px">
+<span style="padding: 10px 0; font-weight: 700; color: #191413">proptastic</span>
+<nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 6px 24px">
+{links.map((link) => <a href={link.href} style="padding: 10px 0">{link.label}</a>)}
+</nav>
+<span style="padding: 10px 0">Apache License 2.0</span>
+</div>
+</footer>

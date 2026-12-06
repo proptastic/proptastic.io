@@ -1,0 +1,7 @@
+# The command's installers, copies of proptastic-rs's (README.md, "The install command"), served as
+# text: `curl … | sh` reads install.sh as it is, and PowerShell's irm | iex needs install.ps1 as
+# text, which Cloudflare would otherwise serve as application/octet-stream.
+/install.sh
+  Content-Type: text/plain; charset=utf-8
+/install.ps1
+  Content-Type: text/plain; charset=utf-8

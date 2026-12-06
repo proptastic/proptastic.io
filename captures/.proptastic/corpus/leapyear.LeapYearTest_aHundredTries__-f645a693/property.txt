@@ -1,0 +1,3 @@
+key=leapyear.LeapYearTest#aHundredTries()
+domain=35c601ff6b8e0b1f
+shape=integers[1,3000]
