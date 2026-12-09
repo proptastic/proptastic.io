@@ -12,8 +12,7 @@ import { java } from '../lib/java';
 import { rust } from '../lib/rust';
 import { DOCS, INSTALL, MUTASTIC, REPOSITORY, REPOSITORY_CLI, SPECTASTIC } from '../site';
 
-// One entry per way to add the library. Rust (cargo) and Swift (SwiftPM) join this list when their
-// editions ship.
+// One entry per way to add the library. Swift (SwiftPM) joins this list when its edition ships.
 const libs = [
   { id: 'gradle', label: 'Gradle', code: `testImplementation("io.proptastic:proptastic:${VERSION}")` },
   {
@@ -21,6 +20,7 @@ const libs = [
     label: 'Maven',
     code: `<dependency>\n  <groupId>io.proptastic</groupId>\n  <artifactId>proptastic</artifactId>\n  <version>${VERSION}</version>\n  <scope>test</scope>\n</dependency>`,
   },
+  { id: 'cargo', label: 'Cargo', code: 'cargo add --dev proptastic' },
 ];
 
 const startMode = 'property';
@@ -35,6 +35,7 @@ const patterns = [
   { name: 'Conservation', rule: 'Nothing is made or lost.', href: `${DOCS}/patterns/conservation/` },
   { name: 'Compare with a reference', rule: 'A simple way and the clever way agree.', href: `${DOCS}/patterns/compare-with-a-reference/` },
   { name: 'Metamorphic', rule: 'Changing the input changes the answer as it should.', href: `${DOCS}/patterns/metamorphic/` },
+  { name: 'Equals and compare contracts', rule: 'A sort or a hash table can trust what you hand it.', href: `${DOCS}/patterns/laws/` },
 ];
 
 const commands = [
@@ -115,15 +116,15 @@ const soon = `${badge}; color: #6b1022; background: #f8e1e5`;
 ---
 
 <Site
-  title="proptastic, property-based testing for Java and Kotlin"
-  description="Say what must hold for every input, and proptastic finds the input where it doesn't, shrunk to the smallest one. Property-based testing for Java and Kotlin, with models, coverage-guided fuzzing and threads on the same idea."
+  title="proptastic, property-based testing for Java, Kotlin and Rust"
+  description="Say what must hold for every input, and proptastic finds the input where it doesn't, shrunk to the smallest one. Property-based testing for Java, Kotlin and Rust, with models, coverage-guided fuzzing and threads on the same idea."
 >
 <section id="top" data-section="hero" style="padding: 72px clamp(20px, 5vw, 80px) 88px">
 <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 64px">
 <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; font-weight: 600">
-<span style="color: #9e1b34">Property-based testing for Java and Kotlin</span>
-<span style="background: #f8e1e5; color: #6b1022; padding: 3px 12px; border-radius: 999px">1.0 is out</span>
+<span style="color: #9e1b34">Property-based testing for Java, Kotlin and Rust</span>
+<span style="background: #f8e1e5; color: #6b1022; padding: 3px 12px; border-radius: 999px">1.1 is out</span>
 </div>
 <h1 style="margin: 0; font-size: clamp(44px, 6.2vw, 84px); line-height: 0.98; letter-spacing: -0.035em; font-weight: 800">A hundred seeds. One of them breaks your code.</h1>
 <p style="margin: 0; font-size: 21px; line-height: 1.5; color: #3d3532; max-width: 560px">A test you write by hand checks the inputs you thought of. Bugs live in the ones you didn't. Say what must hold for every input, and proptastic finds the input where it doesn't, shrunk to the smallest one.</p>
@@ -154,7 +155,7 @@ const soon = `${badge}; color: #6b1022; background: #f8e1e5`;
 <a href="#how" style="background: #9e1b34; color: #fbf9f7; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 999px">See how it works</a>
 <a href={`${DOCS}/getting-started/quickstart/`} style="font-weight: 600; padding: 11px 0">Quickstart, in five minutes</a>
 </div>
-<p style="margin: 0; font-size: 15px; color: #5f5651; max-width: 560px">A property sits in a plain <code>@Test</code>. Gradle or Maven, with JUnit 5, JUnit 4, TestNG, Kotest or Spock, on JDK 17 or later. A Rust edition is <a href="#editions">on its way</a>, and Swift's is planned.</p>
+<p style="margin: 0; font-size: 15px; color: #5f5651; max-width: 560px">A property sits in a plain <code>@Test</code>: Gradle or Maven, with JUnit 5, JUnit 4, TestNG, Kotest or Spock, on JDK 17 or later. In Rust, a plain <code>#[test]</code>, run by <code>cargo test</code> or nextest, on Rust 1.85 or later. A Swift edition is <a href="#editions">planned</a>, not released yet.</p>
 </div>
 
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
@@ -193,7 +194,6 @@ const soon = `${badge}; color: #6b1022; background: #f8e1e5`;
 <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
 <EditionSwitch />
-<Ed inline><span slot="java"></span><span slot="rust" style="font-size: 14px; color: #5f5651">The Rust edition comes in proptastic 1.1.0. These run on its main branch today.</span></Ed>
 </div>
 <div style="background: #fbf9f7; border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
 <div style="padding: 12px 20px; border-bottom: 1px solid #ebe5e1; font-size: 13.5px">
@@ -336,7 +336,7 @@ const soon = `${badge}; color: #6b1022; background: #f8e1e5`;
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 16px">
-<h3 style="margin: 0; font-size: 20px; color: #f7f5f4">Seven rules worth checking</h3>
+<h3 style="margin: 0; font-size: 20px; color: #f7f5f4">Rules worth checking</h3>
 <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px">
 {patterns.map((p) => (
 <li style="flex: 1 1 300px; min-width: 0; border: 1px solid #353031; border-radius: 12px; padding: 14px 18px; font-size: 15.5px; color: #d4cecd"><a href={p.href} style="font-weight: 700; display: block">{p.name}</a>{p.rule}</li>
@@ -490,11 +490,11 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 </li>
 <li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 20px 0; border-top: 1px solid #d4ccc7">
 <strong style="flex: 0 0 170px; font-size: 22px">Rust</strong>
-<span style="flex: 1 1 240px; color: #3d3532"><span style={soon}>Coming soon</span>Being built to the same flavour. It will be <code>cargo add proptastic --dev</code>.</span>
+<span style="flex: 1 1 240px; color: #3d3532"><span style={released}>Released</span>On crates.io: <code>cargo add --dev proptastic</code>. <a href={REPOSITORY_CLI}>proptastic/proptastic-rs</a></span>
 </li>
 <li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 20px 0; border-top: 1px solid #d4ccc7">
 <strong style="flex: 0 0 170px; font-size: 22px">Swift</strong>
-<span style="flex: 1 1 240px; color: #3d3532"><span style={soon}>Planned</span>The same words, the same failures, in Swift.</span>
+<span style="flex: 1 1 240px; color: #3d3532"><span style={soon}>Planned</span>Not released yet: nothing to install. The same words, the same failures, in Swift.</span>
 </li>
 <li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 20px 0; border-top: 1px solid #d4ccc7; border-bottom: 1px solid #d4ccc7">
 <strong style="flex: 0 0 170px; font-size: 22px">The command</strong>
@@ -540,7 +540,7 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <pre slot="java" style={panelCode}>{snippet('sort-property')}</pre>
 <pre slot="rust" style={panelCode}>{rustSnippet('quickstart-property')}</pre>
 </Ed>
-<p style={panelNote}><strong style="color: #f7f5f4">Reach for it when</strong> you can say a rule but not the right answer for every input. Seven patterns name the rules that turn up again and again, each with a real bug and what it won't catch.</p>
+<p style={panelNote}><strong style="color: #f7f5f4">Reach for it when</strong> you can say a rule but not the right answer for every input. The patterns name the rules that turn up again and again, each with a real bug and what it won't catch.</p>
 <a href={searches[0].href} style="font-weight: 600; padding: 8px 0">What a property is</a>
 </div>
 <div style={panelOut}>

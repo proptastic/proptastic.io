@@ -3,7 +3,7 @@
 export const SITE = 'https://proptastic.io';
 export const DOCS = 'https://docs.proptastic.io';
 export const REPOSITORY = 'https://github.com/proptastic/proptastic';
-/** The proptastic command's repository, where the Rust edition's library will join it. */
+/** The Rust edition's repository: its library, on crates.io, and the proptastic command. */
 export const REPOSITORY_CLI = 'https://github.com/proptastic/proptastic-rs';
 export const MUTASTIC = 'https://mutastic.io';
 export const SPECTASTIC = 'https://spectastic.io';
