@@ -1,6 +1,6 @@
 # proptastic.io
 
-The website for proptastic, kept private. The library and its docs are public at
+The website for proptastic. The library and its docs are at
 [github.com/proptastic/proptastic](https://github.com/proptastic/proptastic), and the
 `proptastic` command at [github.com/proptastic/proptastic-rs](https://github.com/proptastic/proptastic-rs).
 
@@ -111,8 +111,8 @@ pomegranate `#9e1b34`.
 
 The site sells the outcome; how things work goes in the docs. Every claim must hold for the
 release the site offers: an output is captured, never typed (Outputs), and what isn't released yet
-says so where it appears (the Rust and Swift editions). Check a claim about frameworks, JDKs or
-editions against the docs' `editions` page and the contract before changing it.
+says so where it appears. Check a claim about frameworks, JDKs or editions against the docs'
+[Editions](https://docs.proptastic.io/editions/) page and the contract before changing it.
 
 ## Hosting
 
