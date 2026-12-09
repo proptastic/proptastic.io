@@ -61,7 +61,7 @@ export function cliHtml(text: string): string {
       if ((m = line.match(/^(\s+)✗ (\S+)(\s+counterexample )([0-9a-f]+)$/)))
         return `${m[1]}<span class="tr">✗</span> <span class="tb">${e(m[2])}</span>${m[3]}<span class="tc">${m[4]}</span>`;
       if ((m = line.match(/^(\s+)(shrunk counterexample:)( .*)$/))) return `${m[1]}<span class="td">${m[2]}</span><span class="tb">${e(m[3])}</span>`;
-      if ((m = line.match(/^(\s+)(pin it:|rerun:)( .*)$/))) return `${m[1]}<span class="td">${m[2]}</span><span class="tc">${e(m[3])}</span>`;
+      if ((m = line.match(/^(\s+)(pin it:|failed at:|rerun:|saved:)( .*)$/))) return `${m[1]}<span class="td">${m[2]}</span><span class="tc">${e(m[3])}</span>`;
       if ((m = line.match(/^ (Next:)(.*)$/))) return ` <span class="tb">${m[1]}</span>${e(m[2])}`;
       if ((m = line.match(/^ (Properties)(\s+)(✗ \d+ failed)(.*)$/))) return ` <span class="td">${m[1]}</span>${m[2]}<span class="tr">${m[3]}</span>${e(m[4])}`;
       if ((m = line.match(/^(\s+)(Ran|Reports)(\s.*)$/))) return `${m[1]}<span class="td">${m[2]}</span>${e(m[3])}`;

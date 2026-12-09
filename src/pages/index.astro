@@ -53,6 +53,9 @@ const leap = output('leap-every-case');
 const threads = output('threads');
 const run = cli('run/first');
 const found = cli('fuzz/found');
+// The command that printed the Rust capture, as the capture itself names it in its "search again" hint.
+const rsFound = rustOutput('fuzzing-searches/found').match(/search again: (proptastic fuzz [^\n·]+?)\s*$/m)?.[1];
+if (!rsFound) throw new Error('the Rust fuzz capture no longer names its command: check its "search again" hint');
 const agent = output('sort-agent');
 
 // The Rust edition's, from proptastic-rs's docs crate (src/lib/captures.ts).
@@ -62,6 +65,7 @@ const rs = {
   leap: rustOutput('calendar/every-case'),
   threads: rustOutput('shared-account/withdrawals'),
   agent: rustOutput('quickstart/agent'),
+  found: rustOutput('fuzzing-searches/found'),
 };
 
 /** The agent format as the design colours it: the verdict, the rules, then the fenced data. */
@@ -583,8 +587,11 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <a href={searches[2].href} style="font-weight: 600; padding: 8px 0">Coverage-guided fuzzing</a>
 </div>
 <div style={panelOut}>
-<p style={panelOutHead}>What it prints: <span style="font-family: var(--mono); font-weight: 400">{found.command}</span></p>
-<pre class="hang" style="padding: 18px 20px" set:html={hang(cliHtml(found.text))}></pre>
+<p style={panelOutHead}>What it prints: <Ed inline><span slot="java" style="font-family: var(--mono); font-weight: 400">{found.command}</span><span slot="rust" style="font-family: var(--mono); font-weight: 400">{rsFound}</span></Ed></p>
+<Ed>
+<pre slot="java" class="hang" style="padding: 18px 20px" set:html={hang(cliHtml(found.text))}></pre>
+<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={hang(cliHtml(rs.found))}></pre>
+</Ed>
 </div>
 </div>
 
