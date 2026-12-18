@@ -10,9 +10,9 @@ import { cli, cliHtml, output, rustOutput, rustSnippet, snippet, VERSION } from 
 import { dots, MODES } from '../lib/dots';
 import { java } from '../lib/java';
 import { rust } from '../lib/rust';
-import { DOCS, INSTALL, MUTASTIC, REPOSITORY, REPOSITORY_CLI, SPECTASTIC } from '../site';
+import { DOCS, INSTALL, MUTASTIC, REPOSITORY, REPOSITORY_CLI, REPOSITORY_SWIFT, SPECTASTIC, SWIFT_VERSION } from '../site';
 
-// One entry per way to add the library. Swift (SwiftPM) joins this list when its edition ships.
+// One entry per way to add the library.
 const libs = [
   { id: 'gradle', label: 'Gradle', code: `testImplementation("io.proptastic:proptastic:${VERSION}")` },
   {
@@ -21,6 +21,7 @@ const libs = [
     code: `<dependency>\n  <groupId>io.proptastic</groupId>\n  <artifactId>proptastic</artifactId>\n  <version>${VERSION}</version>\n  <scope>test</scope>\n</dependency>`,
   },
   { id: 'cargo', label: 'Cargo', code: 'cargo add --dev proptastic' },
+  { id: 'swiftpm', label: 'SwiftPM', code: `.package(url: "${REPOSITORY_SWIFT}.git", from: "${SWIFT_VERSION}")` },
 ];
 
 const startMode = 'property';
@@ -116,7 +117,6 @@ const sectionLabel = 'margin: 0; font-size: 15px; font-weight: 700; color: #9e1b
 const h2 = 'margin: 0; font-size: clamp(34px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 800';
 const badge = 'font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; margin-right: 8px';
 const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
-const soon = `${badge}; color: #6b1022; background: #f8e1e5`;
 ---
 
 <Site
@@ -159,7 +159,7 @@ const soon = `${badge}; color: #6b1022; background: #f8e1e5`;
 <a href="#how" style="background: #9e1b34; color: #fbf9f7; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 999px">See how it works</a>
 <a href={`${DOCS}/getting-started/quickstart/`} style="font-weight: 600; padding: 11px 0">Quickstart, in five minutes</a>
 </div>
-<p style="margin: 0; font-size: 15px; color: #5f5651; max-width: 560px">A property sits in a plain <code>@Test</code>: Gradle or Maven, with JUnit 5, JUnit 4, TestNG, Kotest or Spock, on JDK 17 or later. In Rust, a plain <code>#[test]</code>, run by <code>cargo test</code> or nextest, on Rust 1.85 or later. A Swift edition is <a href="#editions">planned</a>, not released yet.</p>
+<p style="margin: 0; font-size: 15px; color: #5f5651; max-width: 560px">A property sits in a plain <code>@Test</code>: Gradle or Maven, with JUnit 5, JUnit 4, TestNG, Kotest or Spock, on JDK 17 or later. In Rust, a plain <code>#[test]</code>, run by <code>cargo test</code> or nextest, on Rust 1.85 or later. In Swift, a Swift Testing <code>@Test</code> or an XCTest case, with SwiftPM or Xcode, on Swift 6.2 or later.</p>
 </div>
 
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
@@ -498,7 +498,7 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 </li>
 <li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 20px 0; border-top: 1px solid #d4ccc7">
 <strong style="flex: 0 0 170px; font-size: 22px">Swift</strong>
-<span style="flex: 1 1 240px; color: #3d3532"><span style={soon}>Planned</span>Not released yet: nothing to install. The same words, the same failures, in Swift.</span>
+<span style="flex: 1 1 240px; color: #3d3532"><span style={released}>Released</span>A SwiftPM package, for macOS, iOS and Linux. <a href={REPOSITORY_SWIFT}>proptastic/proptastic-swift</a></span>
 </li>
 <li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 20px 0; border-top: 1px solid #d4ccc7; border-bottom: 1px solid #d4ccc7">
 <strong style="flex: 0 0 170px; font-size: 22px">The command</strong>
