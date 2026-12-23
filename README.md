@@ -38,8 +38,8 @@ rest work as before. There's no deploy command: a push to `main` deploys.
   `/how-it-works/` and `/how-sure/`. What pages share is in `src/lib/look.ts` (styles) and
   `src/lib/samples.ts` (captures, coloured and marked).
 - `src/lib/ansi.ts` turns captured terminal colour into the design's classes, and hangs a
-  long line's continuation under its label, as a terminal would. `src/lib/java.ts` colours the
-  Java samples.
+  long line's continuation under its label, as a terminal would. `src/lib/code.ts` colours the
+  samples, each language by its own words.
 - The four searches open into one `<dialog>`; without JavaScript each tile is a link to its
   docs page. The hero's dots are the design's own.
 - `public/pom/` are the canvas's Pom stickers as WebP, named for Pom's mood. `public/card.png`
@@ -72,13 +72,21 @@ pinned to one of its commits in `pin.json`; `just sync-cli` copies them, and the
 proptastic checkout. They aren't captured here, so the site and the docs always show the same
 run.
 
-The Rust samples, each sample's other side (Java or Rust, as the switch says), aren't captured
-here either. proptastic-rs's docs crate holds them, code its tests compile and run and what those
-tests printed, and exports them as `docs/rust.json`, which proptastic's docs pin too.
-`just pin-rust [commit]` copies it to `src/captures/rust/` and writes `pin.json` with the commit
-and the copy's SHA-256; the build fails if the copy isn't what the pin names, or if the page asks
-for a name it hasn't got. The switch keeps its choice as the docs do, under Starlight's key for
-their synced tabs, and a link to the docs carries it as `?edition=rust`.
+Every sample has a side for Rust, Java, Kotlin and Swift, and the switch shows one, Rust's first.
+`src/lib/samples.ts` says which capture is whose:
+
+- **Java and Kotlin** are run here, by `just capture`: Kotlin's are the same examples in package
+  `kt`, and what they give goes into `src/captures/kotlin/`.
+- **Rust and Swift** come from each edition's own docs package, code its tests compile and run and
+  what those tests printed, which proptastic's docs pin too. `just pin-rust` and `just pin-swift`
+  copy one to `src/captures/<edition>/` and write `pin.json` with the commit and the copy's
+  SHA-256. The build fails if a copy isn't what its pin names, or hasn't got a name a page asks for.
+
+Pin the release, not `main`, which prints what isn't out yet: the branch `site/<version>` in each
+repository is that release with only the site's examples changed. After a release, pin its tag.
+
+The switch keeps its choice as the docs do, under Starlight's key for its synced tabs. A link to
+the docs carries the side shown, `?edition=rust`; Kotlin's are Java's docs.
 
 ## Analytics events
 

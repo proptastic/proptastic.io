@@ -27,6 +27,9 @@ import org.junit.jupiter.api.Test;
  * {@code // snippet: name} in these sources, into {@code src/captures/snippets}. A failure is its
  * message as the test prints it; a pass is what the property prints as it passes. Outputs are in
  * colour, as a terminal shows them (PROPTASTIC_COLOR=always), and the page draws the colour.
+ *
+ * <p>The Kotlin examples are the same ones in package {@code kt}, and what they give goes into
+ * {@code src/captures/kotlin}, under the same names.
  */
 @Tag("capture")
 class CaptureTest {
@@ -69,21 +72,28 @@ class CaptureTest {
   @Test
   void capture() throws Exception {
     var dir = Path.of(System.getProperty("captures.dir"));
+    write(dir.resolve("outputs"), outputs(""));
+    write(dir.resolve("snippets"), snippets("java", ".java"));
+    write(dir.resolve("kotlin/outputs"), outputs("kt."));
+    write(dir.resolve("kotlin/snippets"), snippets("kotlin", ".kt"));
+    Files.writeString(dir.resolve("version.txt"), System.getProperty("captures.version") + "\n");
+  }
+
+  /** What each property prints, by its file: the one in the package that {@code prefix} starts. */
+  private static Map<String, String> outputs(String prefix) throws Exception {
     var outputs = new TreeMap<String, String>();
     for (var output : OUTPUTS) {
-      var printed = run(output);
+      var printed = run(output, prefix);
       if (output.mode() == Mode.HOLDS) {
-        assertTrue(printed.isBlank(), output.property() + " printed: " + printed);
+        assertTrue(printed.isBlank(), prefix + output.property() + " printed: " + printed);
       } else {
         outputs.put(output.name() + ".ansi", printed);
       }
     }
-    write(dir.resolve("outputs"), outputs);
-    write(dir.resolve("snippets"), snippets());
-    Files.writeString(dir.resolve("version.txt"), System.getProperty("captures.version") + "\n");
+    return outputs;
   }
 
-  private static String run(Output output) throws ReflectiveOperationException, IOException {
+  private static String run(Output output, String prefix) throws ReflectiveOperationException, IOException {
     Guides.newRun();
     // A run's first: no counterexample saved by the one before, so each starts as a reader's does.
     System.setProperty("proptastic.dir", Files.createTempDirectory("proptastic").toString());
@@ -99,7 +109,7 @@ class CaptureTest {
       System.clearProperty("proptastic.agent");
     }
     var parts = output.property().split("#", 2);
-    var type = Class.forName(parts[0]);
+    var type = Class.forName(prefix + parts[0]);
     var method = type.getDeclaredMethod(parts[1]);
     var constructor = type.getDeclaredConstructor();
     constructor.setAccessible(true);
@@ -132,17 +142,17 @@ class CaptureTest {
   }
 
   /** Every marked region in these sources, by name, each unindented as far as it can be. */
-  private static Map<String, String> snippets() throws IOException {
+  private static Map<String, String> snippets(String language, String extension) throws IOException {
     var found = new TreeMap<String, String>();
     List<Path> sources;
-    try (Stream<Path> walk = Files.walk(Path.of("src/test/java"))) {
-      sources = new ArrayList<>(walk.filter(path -> path.toString().endsWith(".java")).toList());
+    try (Stream<Path> walk = Files.walk(Path.of("src/test", language))) {
+      sources = new ArrayList<>(walk.filter(path -> path.toString().endsWith(extension)).toList());
     }
     for (var source : sources) {
       var matcher = SNIPPET.matcher(Files.readString(source));
       while (matcher.find()) {
         var body = matcher.group("body").stripTrailing();
-        found.put(matcher.group("name") + ".java", body.stripIndent() + "\n");
+        found.put(matcher.group("name") + extension, body.stripIndent() + "\n");
       }
     }
     return found;

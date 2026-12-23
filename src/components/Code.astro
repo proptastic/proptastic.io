@@ -1,18 +1,15 @@
 ---
 // One sample, a side for each edition: code, or what a run printed (`hang`).
-import Ed from './Ed.astro';
+import { EDITIONS, type Sides } from '../lib/editions';
 
 interface Props {
-  of: { java: string; rust: string };
+  of: Sides;
   hang?: boolean;
   /** On a phone, wrap the lines rather than scroll them. */
   whole?: boolean;
-  pad?: string;
+  style?: string;
 }
-const { of, hang = false, whole = false, pad = '22px 24px' } = Astro.props;
+const { of, hang = false, whole = false, style = 'padding: 22px 24px' } = Astro.props;
 ---
 
-<Ed>
-<pre slot="java" class:list={{ hang, whole }} style={`padding: ${pad}`} set:html={of.java}></pre>
-<pre slot="rust" class:list={{ hang, whole }} style={`padding: ${pad}`} set:html={of.rust}></pre>
-</Ed>
+{EDITIONS.map(({ id }) => <div class="ed" data-ed={id}><pre class:list={{ hang, whole }} style={style} set:html={of[id]} /></div>)}

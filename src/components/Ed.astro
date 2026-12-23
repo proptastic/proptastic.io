@@ -1,7 +1,8 @@
 ---
-// A part of the page with a side for each edition, `<Ed><Fragment slot="java">…</Fragment>
-// <Fragment slot="rust">…</Fragment></Ed>`: the side of the edition chosen shows, the home
-// edition's without JavaScript. Each side is laid out as if the wrapper weren't there.
+// A part of the page with a side for each edition, `<Ed><Fragment slot="rust">…</Fragment>
+// <Fragment slot="java">…</Fragment>…</Ed>`: the side of the edition chosen shows, the home
+// edition's without JavaScript. Each side is laid out as if the wrapper weren't there. Kotlin calls
+// the Java library, so where a part has no side of Kotlin's own it shows Java's.
 import { EDITIONS } from '../lib/editions';
 
 interface Props {
@@ -9,9 +10,11 @@ interface Props {
   inline?: boolean;
 }
 const Tag = Astro.props.inline ? 'span' : 'div';
-for (const { id } of EDITIONS) {
-  if (!Astro.slots.has(id)) throw new Error(`<Ed> has no side for ${id}`);
+const sides = EDITIONS.map(({ id }) => ({ id, from: id === 'kotlin' && !Astro.slots.has('kotlin') ? 'java' : id }));
+for (const { id, from } of sides) {
+  if (!Astro.slots.has(from)) throw new Error(`<Ed> has no side for ${id}`);
 }
+const html = Object.fromEntries(await Promise.all(sides.map(async ({ id, from }) => [id, await Astro.slots.render(from)])));
 ---
 
-{EDITIONS.map(({ id }) => <Tag class="ed" data-ed={id}><slot name={id} /></Tag>)}
+{sides.map(({ id }) => <Tag class="ed" data-ed={id} set:html={html[id]} />)}

@@ -3,6 +3,7 @@
 // printed into ../src/captures, which the pages read. See README.md.
 plugins {
     java
+    kotlin("jvm") version "2.2.21"
 }
 
 /** The release the site offers, and so the one its outputs come from. */
@@ -24,6 +25,7 @@ dependencies {
 
 // Compiled for JDK 17, the oldest proptastic runs on, by whichever JDK runs Gradle.
 tasks.withType<JavaCompile>().configureEach { options.release = 17 }
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
 
 tasks.test {
     // Only the capture runs: it calls each property itself, with the seed its card shows. The

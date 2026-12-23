@@ -3,30 +3,29 @@
 // as drawn. Every output, snippet and command line on it comes from src/captures (README.md,
 // "Outputs"), so it's what proptastic prints, never a hand-typed copy.
 import Site from '../layouts/Site.astro';
-import { ansi, hang, lines } from '../lib/ansi';
+import { hang, lines } from '../lib/ansi';
 import Ed from '../components/Ed.astro';
 import Code from '../components/Code.astro';
 import Cta from '../components/Cta.astro';
+import Leads from '../components/Leads.astro';
 import More from '../components/More.astro';
 import Scribble from '../components/Scribble.astro';
 import EditionSwitch from '../components/EditionSwitch.astro';
-import { cli, cliHtml, output, rustOutput, rustSnippet, snippet, VERSION } from '../lib/captures';
+import { cli, cliHtml, rustOutput, VERSION } from '../lib/captures';
 import { dots, MODES } from '../lib/dots';
-import { java } from '../lib/java';
 import { column, h2, lead, onward, section, sectionLabel, shown, terminal, text } from '../lib/look';
-import { rust } from '../lib/rust';
-import { bill, calendar } from '../lib/samples';
+import { bill, calendar, sort, threads } from '../lib/samples';
 import { DOCS, INSTALL, MUTASTIC, REPOSITORY, REPOSITORY_CLI, REPOSITORY_SWIFT, SPECTASTIC, SWIFT_VERSION } from '../site';
 
 // One entry per way to add the library.
 const libs = [
+  { id: 'cargo', label: 'Cargo', code: 'cargo add --dev proptastic' },
   { id: 'gradle', label: 'Gradle', code: `testImplementation("io.proptastic:proptastic:${VERSION}")` },
   {
     id: 'maven',
     label: 'Maven',
     code: `<dependency>\n  <groupId>io.proptastic</groupId>\n  <artifactId>proptastic</artifactId>\n  <version>${VERSION}</version>\n  <scope>test</scope>\n</dependency>`,
   },
-  { id: 'cargo', label: 'Cargo', code: 'cargo add --dev proptastic' },
   { id: 'swiftpm', label: 'SwiftPM', code: `.package(url: "${REPOSITORY_SWIFT}.git", from: "${SWIFT_VERSION}")` },
 ];
 
@@ -58,39 +57,17 @@ const commands = [
   { cmd: 'proptastic corpus', does: 'Shows, merges and prunes the inputs kept for each property.', href: `${DOCS}/reference/corpus/` },
 ];
 
-// The outputs.
-const sort = output('sort');
-const leap = output('leap-every-case');
-const threads = output('threads');
+// The command's outputs, a Java project's.
 const run = cli('run/first');
 const found = cli('fuzz/found');
 // The command that printed the Rust capture, as the capture itself names it in its "search again" hint.
-const rsFound = rustOutput('fuzzing-searches/found').match(/search again: (proptastic fuzz [^\n·]+?)\s*$/m)?.[1];
+const rsFoundText = rustOutput('fuzzing-searches/found');
+const rsFound = rsFoundText.match(/search again: (proptastic fuzz [^\n·]+?)\s*$/m)?.[1];
 if (!rsFound) throw new Error('the Rust fuzz capture no longer names its command: check its "search again" hint');
-const agent = output('sort-agent');
 
-// The Rust edition's, from proptastic-rs's docs crate (src/lib/captures.ts).
-const rs = {
-  sort: rustOutput('quickstart/coloured'),
-  leap: rustOutput('calendar/every-case'),
-  threads: rustOutput('shared-account/withdrawals'),
-  agent: rustOutput('quickstart/agent'),
-  found: rustOutput('fuzzing-searches/found'),
-};
-
-/** The agent format as the design colours it: the verdict, the rules, then the fenced data. */
-const agentColours = (text: string) => text
-  .split('\n')
-  .map((line, i, all) => {
-    const e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    if (i === 0) return `<span class="tb">${e.replace(/FAIL/, '<span class="tr">FAIL</span>')}</span>`;
-    if (line.startsWith('rules:')) return `<span class="tg">${e}</span>`;
-    if (line.startsWith('<<') || i === all.length - 1) return `<span class="td">${e}</span>`;
-    return e;
-  })
-  .join('\n');
-const agentHtml = agentColours(agent);
-const rsAgentHtml = agentColours(rs.agent);
+// A search in three lines: what it found, after how many tries, and its totals.
+const inShort = (text: string) => hang(cliHtml(lines(text, [2, 3, text.split('\n').length - 1])));
+const searched = hang(cliHtml(found.text));
 
 const searches = [
   { id: 'values', title: 'Values', href: `${DOCS}/concepts/properties/` },
@@ -111,6 +88,8 @@ const panelCode = 'background: #141213; border: 1px solid #353031; border-radius
 const panelNote = 'margin: 0; color: #d4cecd; font-size: 15.5px; border-top: 1px solid #353031; padding-top: 14px';
 const panelOut = 'flex: 1.5 1 520px; min-width: 0; background: #141213; border: 1px solid #353031; border-radius: 14px; color: #d4cecd';
 const panelOutHead = 'margin: 0; padding: 11px 20px; border-bottom: 1px solid #353031; font-size: 13px; font-weight: 600; color: #a29b9c';
+const fileName = 'background: none; padding: 0; color: #5f5651';
+const typed = 'font-family: var(--mono); font-weight: 400';
 const badge = 'font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; margin-right: 8px';
 const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 ---
@@ -183,34 +162,34 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </section>
 
 <section id="problem" data-section="problem" style="padding: 88px clamp(20px, 5vw, 80px); background: #f4f0ed">
-<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-start">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div class="problem">
+<div class="said" style="display: flex; flex-direction: column; gap: 20px">
 <p style={sectionLabel}>The seed nobody opened</p>
-<h2 style={h2}>This test passes. The split still loses a cent.</h2>
+<h2 style={h2}><span class="whole-line">This test passes.</span> <span class="whole-line">The split still loses a cent.</span></h2>
 <p style="margin: 0; color: #3d3532">Friends split a restaurant bill. Each pays a share, in cents: the bill divided by the people.</p>
-<p style="margin: 0; color: #3d3532">1,000 cents between four is 250 each, so the test is green. One cent between two is no cent each, and the cent is gone. Nobody thought to test that.</p>
-<p style="margin: 0; font-weight: 600">proptastic finds inputs like that for you.</p>
+<p style="margin: 0; color: #3d3532">1,000 cents between four is 250 each, so the test is green. One cent between two is zero cents each, and the cent is gone. Nobody thought to test that.</p>
 </div>
-<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div class="code" style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
 <EditionSwitch />
 </div>
 <div style="background: #fbf9f7; border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
 <div style="padding: 12px 20px; border-bottom: 1px solid #ebe5e1; font-size: 13.5px">
-<Ed><code slot="java" style="background: none; padding: 0; color: #5f5651">Bill.java</code><code slot="rust" style="background: none; padding: 0; color: #5f5651">src/bill.rs</code></Ed>
+<Ed><code slot="rust" style={fileName}>src/bill.rs</code><code slot="java" style={fileName}>Bill.java</code><code slot="kotlin" style={fileName}>Bill.kt</code><code slot="swift" style={fileName}>Bill.swift</code></Ed>
 </div>
-<Code of={bill.code} pad="20px; font-size: 13px" />
+<Code of={bill.code} style="padding: 20px; font-size: 13px" />
 </div>
 <div style="background: #fbf9f7; border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #ebe5e1; font-size: 13.5px">
-<Ed><code slot="java" style="background: none; padding: 0; color: #5f5651">BillTest.java</code><code slot="rust" style="background: none; padding: 0; color: #5f5651">tests/bill.rs</code></Ed>
+<Ed><code slot="rust" style={fileName}>tests/bill.rs</code><code slot="java" style={fileName}>BillTest.java</code><code slot="kotlin" style={fileName}>BillTest.kt</code><code slot="swift" style={fileName}>BillTests.swift</code></Ed>
 <span style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: #3a4a1c; background: #eaefdf; padding: 3px 12px; border-radius: 999px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"></path></svg>passes</span>
 </div>
-<Ed>
-<pre slot="java" style="padding: 20px" set:html={java(snippet('bill-example'))}></pre>
-<pre slot="rust" style="padding: 20px" set:html={rust(rustSnippet('bill-example'))}></pre>
-</Ed>
+<Code of={bill.example} style="padding: 20px" />
 </div>
+</div>
+<div class="finds">
+<p style="margin: 0; font-weight: 600">proptastic finds inputs like that for you.</p>
+<Leads />
 </div>
 </div>
 </section>
@@ -236,35 +215,29 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <p style="margin: 0; font-size: 15px; font-weight: 700; color: #e8909f">One idea, four searches</p>
 <h2 style={`${h2}; color: #f7f5f4`}>The same property goes further than values.</h2>
 <EditionSwitch dark />
-<p style="margin: 0; color: #d4cecd; font-size: 19px">Model-based testing, coverage-guided fuzzing and concurrency testing are built on the same <Ed inline><code slot="java">forAll</code><code slot="rust">for_all</code></Ed>. A failure reads the same in each.</p>
+<p style="margin: 0; color: #d4cecd; font-size: 19px">Model-based testing, coverage-guided fuzzing and concurrency testing are built on the same <Ed inline><code slot="rust">for_all</code><code slot="java">forAll</code><code slot="swift">forAll</code></Ed>. A failure reads the same in each.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="perspective: 1500px; padding: 28px 0 72px">
 <div class="wall" style="display: flex; flex-wrap: wrap; gap: 24px">
 <article class="tile" style={tile}>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-<p style="margin: 0; font-family: var(--mono); font-size: 13.5px; color: #e8909f"><Ed inline><Fragment slot="java">forAll(…).check(…)</Fragment><Fragment slot="rust">for_all(…).check(…)</Fragment></Ed></p>
+<p style="margin: 0; font-family: var(--mono); font-size: 13.5px; color: #e8909f"><Ed inline><Fragment slot="rust">for_all(…).check(…)</Fragment><Fragment slot="java">forAll(…).check(…)</Fragment><Fragment slot="swift">forAll(…).check(…)</Fragment></Ed></p>
 <Fragment set:html={expand} />
 </div>
 <h3 style="margin: 0; font-size: 26px; letter-spacing: -0.02em; color: #f7f5f4">Values</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 16.5px">Many inputs against one rule, leaning to the edges where bugs live.</p>
-<Ed>
-<pre slot="java" class="hang" style={tilePre} set:html={hang(ansi(lines(sort, [2, 3, 4])))}></pre>
-<pre slot="rust" class="hang" style={tilePre} set:html={hang(ansi(lines(rs.sort, [4, 5, 6])))}></pre>
-</Ed>
+<Code of={sort.inShort} hang style={tilePre} />
 <a href={searches[0].href} data-open="values" aria-label="Open Values" style={tileOpen}></a>
 </article>
 <article class="tile" style={tile}>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-<p style="margin: 0; font-family: var(--mono); font-size: 13.5px; color: #e8909f"><Ed inline><Fragment slot="java">forAll(…).follows(model, code)</Fragment><Fragment slot="rust">for_all(…).follows(model, code)</Fragment></Ed></p>
+<p style="margin: 0; font-family: var(--mono); font-size: 13.5px; color: #e8909f"><Ed inline><Fragment slot="rust">for_all(…).follows(model, code)</Fragment><Fragment slot="java">forAll(…).follows(model, code)</Fragment><Fragment slot="swift">forAll(…).follows(model, code)</Fragment></Ed></p>
 <Fragment set:html={expand} />
 </div>
 <h3 style="margin: 0; font-size: 26px; letter-spacing: -0.02em; color: #f7f5f4">Steps and models</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 16.5px">Write the rule plainly enough to trust, and proptastic runs it beside the code.</p>
-<Ed>
-<pre slot="java" class="hang" style={tilePre} set:html={hang(ansi(lines(leap, [0, 1, 4])))}></pre>
-<pre slot="rust" class="hang" style={tilePre} set:html={hang(ansi(lines(rs.leap, [0, 1, 4])))}></pre>
-</Ed>
+<Code of={calendar.caughtInShort} hang style={tilePre} />
 <a href={searches[1].href} data-open="models" aria-label="Open Steps and models" style={tileOpen}></a>
 </article>
 <article class="tile" style={tile}>
@@ -274,7 +247,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 <h3 style="margin: 0; font-size: 26px; letter-spacing: -0.02em; color: #f7f5f4">Coverage</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 16.5px">A guided search keeps the inputs that reach a new branch, and climbs in.</p>
-<pre class="hang" style={tilePre} set:html={hang(cliHtml(lines(found.text, [2, 3, found.text.split('\n').length - 1])))}></pre>
+<Code of={{ rust: inShort(rsFoundText), java: inShort(found.text), kotlin: inShort(found.text), swift: inShort(found.text) }} hang style={tilePre} />
 <a href={searches[2].href} data-open="coverage" aria-label="Open Coverage" style={tileOpen}></a>
 </article>
 <article class="tile" style={tile}>
@@ -284,10 +257,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 <h3 style="margin: 0; font-size: 26px; letter-spacing: -0.02em; color: #f7f5f4">Threads</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 16.5px">Every interleaving that matters, and the one that breaks the class.</p>
-<Ed>
-<pre slot="java" class="hang" style={tilePre} set:html={hang(ansi(lines(threads, [0, 1, 2])))}></pre>
-<pre slot="rust" class="hang" style={tilePre} set:html={hang(ansi(lines(rs.threads, [0, 1, 2])))}></pre>
-</Ed>
+<Code of={threads.inShort} hang style={tilePre} />
 <a href={searches[3].href} data-open="threads" aria-label="Open Threads" style={tileOpen}></a>
 </article>
 </div>
@@ -301,7 +271,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 800px">
 <p style={sectionLabel}>TLA+ and Lean</p>
-<h2 style={h2}>Your spec is right. Does the code follow it?</h2>
+<h2 style={h2}><span class="whole-line">Your spec is right.</span> <span class="whole-line">Does the code follow it?</span></h2>
 <p style="margin: 0; color: #3d3532; font-size: 19px">A design can be checked in TLA+ or proved in Lean, and the code beside it can still get it wrong. proptastic tests the code against the design, in the tests you already run.</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px">
@@ -327,7 +297,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 <div class="light" style="flex: 1.2 1 520px; min-width: 0; border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
 <p style="margin: 0; padding: 10px 20px; font-size: 13.5px; font-weight: 700; color: #5f5651; border-bottom: 1px solid #ebe5e1">A calendar with a bug, after a hundred tries</p>
-<Code of={calendar.hundred} hang whole pad="18px 20px" />
+<Code of={calendar.hundred} hang whole style="padding: 18px 20px" />
 </div>
 </div>
 </section>
@@ -336,7 +306,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: flex-start">
 <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <p style={sectionLabel}>The proptastic command</p>
-<h2 style={h2}>Rerun the seed. Search for hours. Pin what it finds.</h2>
+<h2 style={h2}><span class="whole-line">Rerun the seed.</span> <span class="whole-line">Search for hours.</span> <span class="whole-line">Pin what it finds.</span></h2>
 <p style="margin: 0; color: #3d3532">One command does all three, through your project's own build. It changes your code only when you say so.</p>
 <More label="What each command does">
 <div style="overflow-x: auto">
@@ -364,16 +334,13 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 800px">
 <p style={sectionLabel}>For coding agents</p>
-<h2 style={h2}>An agent proposes. A person decides.</h2>
+<h2 style={h2}><span class="whole-line">An agent proposes.</span> <span class="whole-line">A person decides.</span></h2>
 <p style="margin: 0; color: #3d3532; font-size: 19px">When an agent meets a failing property, it's told what failed, what the rules are, and which decisions aren't its to make.</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-start">
 <div class="dk" style="flex: 1.5 1 560px; min-width: 0; background: #141213; border-radius: 16px; color: #d4cecd">
-<p style="margin: 0; padding: 12px 22px; border-bottom: 1px solid #353031; font-family: var(--mono); font-size: 13.5px; color: #f7f5f4"><span class="td">$</span> PROPTASTIC_AGENT=1 <Ed inline><Fragment slot="java">./gradlew test</Fragment><Fragment slot="rust">cargo test</Fragment></Ed></p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 20px 22px" set:html={hang(agentHtml)}></pre>
-<pre slot="rust" class="hang" style="padding: 20px 22px" set:html={hang(rsAgentHtml)}></pre>
-</Ed>
+<p style="margin: 0; padding: 12px 22px; border-bottom: 1px solid #353031; font-family: var(--mono); font-size: 13.5px; color: #f7f5f4"><span class="td">$</span> PROPTASTIC_AGENT=1 <Ed inline><Fragment slot="rust">cargo test</Fragment><Fragment slot="java">./gradlew test</Fragment><Fragment slot="swift">swift test</Fragment></Ed></p>
+<Code of={sort.agent} hang style="padding: 20px 22px" />
 </div>
 <ol style="flex: 1 1 340px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; font-size: 19px">
 <li><More label="The verdict comes first" open><span style="color: #3d3532; font-size: 16.5px">A read that's cut short still has it.</span></More></li>
@@ -407,7 +374,7 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <div style="display: flex; flex-wrap: wrap; gap: 32px 72px; align-items: flex-start">
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <p style={sectionLabel}>With mutastic</p>
-<h2 style={h2}>Properties find the bug. Mutants check the properties.</h2>
+<h2 style={h2}><span class="whole-line">Properties find the bug.</span> <span class="whole-line">Mutants check the properties.</span></h2>
 </div>
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: #3d3532">
 <p style="margin: 0">A passing property says the rule held for the inputs drawn. Whether it would catch a bug is another question, and mutastic answers it by planting small changes in your code.</p>
@@ -437,7 +404,7 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px 72px; align-items: flex-start">
 <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
 <p style={sectionLabel}>Editions</p>
-<h2 style={h2}>One library. An edition for each language. One flavour.</h2>
+<h2 style={h2}><span class="whole-line">One library.</span> <span class="whole-line">An edition for each language.</span> <span class="whole-line">One flavour.</span></h2>
 <p style="margin: 0; color: #3d3532">Not a port of one to the others: the same words, the same failures, the same files, all the same flavour. A property you write in one reads the same in another, and the proptastic command runs them all.</p>
 </div>
 <ul style="flex: 1.1 1 480px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
@@ -481,19 +448,13 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <img src="/pom/curious.webp" alt="Pom, curious" width="116" height="132" style={panelPom} />
 <h3 style={panelTitle}>Values</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 17px">Many inputs against one rule, leaning to the edges where bugs live. This <code>sort</code> drops duplicates, and a list of two zeros is the smallest input that shows it.</p>
-<Ed>
-<pre slot="java" style={panelCode}>{snippet('sort-property')}</pre>
-<pre slot="rust" style={panelCode}>{rustSnippet('quickstart-property')}</pre>
-</Ed>
+<Code of={sort.property} style={panelCode} />
 <p style={panelNote}><strong style="color: #f7f5f4">Reach for it when</strong> you can say a rule but not the right answer for every input. The patterns name the rules that turn up again and again, each with a real bug and what it won't catch.</p>
 <a href={searches[0].href} style="font-weight: 600; padding: 8px 0">What a property is</a>
 </div>
 <div style={panelOut}>
 <p style={panelOutHead}>What it prints</p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={hang(ansi(sort))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={hang(ansi(rs.sort))}></pre>
-</Ed>
+<Code of={sort.failure} hang style="padding: 18px 20px" />
 </div>
 </div>
 
@@ -502,19 +463,13 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <img src="/pom/cool.webp" alt="Pom in sunglasses" width="116" height="132" style={panelPom} />
 <h3 style={panelTitle}>Steps and models</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 17px">Write the rule plainly enough to trust, and proptastic runs it beside the code: a program of your own, a TLA+ spec or a Lean model. A run that never tried each case fails too.</p>
-<Ed>
-<pre slot="java" style={panelCode}>{snippet('every-case')}</pre>
-<pre slot="rust" style={panelCode}>{rustSnippet('every-case')}</pre>
-</Ed>
+<Code of={calendar.plainCases} style={panelCode} />
 <p style={panelNote}><strong style="color: #f7f5f4">Reach for it when</strong> a property alone lets wrong code through: a desk that refuses every order never breaches its limit. A model says what the answer should be, on every order.</p>
 <a href={searches[1].href} style="font-weight: 600; padding: 8px 0">Follow a model</a>
 </div>
 <div style={panelOut}>
 <p style={panelOutHead}>What it prints</p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={hang(ansi(leap))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={hang(ansi(rs.leap))}></pre>
-</Ed>
+<Code of={calendar.caught} hang style="padding: 18px 20px" />
 </div>
 </div>
 
@@ -528,11 +483,8 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <a href={searches[2].href} style="font-weight: 600; padding: 8px 0">Coverage-guided fuzzing</a>
 </div>
 <div style={panelOut}>
-<p style={panelOutHead}>What it prints: <Ed inline><span slot="java" style="font-family: var(--mono); font-weight: 400">{found.command}</span><span slot="rust" style="font-family: var(--mono); font-weight: 400">{rsFound}</span></Ed></p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={hang(cliHtml(found.text))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={hang(cliHtml(rs.found))}></pre>
-</Ed>
+<p style={panelOutHead}><Ed inline><Fragment slot="rust">What it prints: <span style={typed}>{rsFound}</span></Fragment><Fragment slot="java">What it prints: <span style={typed}>{found.command}</span></Fragment><Fragment slot="kotlin">What it prints, here on a Java project: <span style={typed}>{found.command}</span></Fragment><Fragment slot="swift">What it prints, here on a Java project: <span style={typed}>{found.command}</span></Fragment></Ed></p>
+<Code of={{ rust: hang(cliHtml(rsFoundText)), java: searched, kotlin: searched, swift: searched }} hang style="padding: 18px 20px" />
 </div>
 </div>
 
@@ -541,19 +493,13 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <img src="/pom/startled.webp" alt="Pom, startled, seeds flying" width="116" height="132" style={panelPom} />
 <h3 style={panelTitle}>Threads</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 17px">proptastic decides where two threads interleave and tries every interleaving that matters. A race shows as the fewest steps and the one interleaving that break the class, the same on every run.</p>
-<Ed>
-<pre slot="java" style={panelCode}>{snippet('threads')}</pre>
-<pre slot="rust" style={panelCode}>{rustSnippet('threads')}</pre>
-</Ed>
+<Code of={threads.property} style={panelCode} />
 <p style={panelNote}><strong style="color: #f7f5f4">Reach for it when</strong> a class is right one call at a time and wrong when two calls overlap. proptastic asks whether some one-at-a-time order gives what the threads saw: linearizability.</p>
 <a href={searches[3].href} style="font-weight: 600; padding: 8px 0">Concurrency</a>
 </div>
 <div style={panelOut}>
 <p style={panelOutHead}>What it prints</p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={hang(ansi(threads))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={hang(ansi(rs.threads))}></pre>
-</Ed>
+<Code of={threads.failure} hang style="padding: 18px 20px" />
 </div>
 </div>
 
