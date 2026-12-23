@@ -1,0 +1,26 @@
+---
+// Each part of a section comes up as it scrolls into view, once (site.css, "Motion"). Only parts
+// below the screen as the page opens are ever hidden, and only by this script: without it, or for
+// anyone who prefers reduced motion, everything is simply there. Nothing takes over the scrolling.
+---
+
+<script>
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, boundingClientRect, target } of entries) {
+          // Passed already, by a jump down the page, counts as seen.
+          if (!isIntersecting && boundingClientRect.top > 0) continue;
+          target.classList.remove('waiting');
+          seen.unobserve(target);
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    for (const part of document.querySelectorAll('section[data-section]:not(#top) > div > *')) {
+      if (part.getBoundingClientRect().top < innerHeight) continue;
+      part.classList.add('reveal', 'waiting');
+      seen.observe(part);
+    }
+  }
+</script>

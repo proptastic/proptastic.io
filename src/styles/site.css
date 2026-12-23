@@ -104,10 +104,14 @@ button {
 .hang .l { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-left: calc(var(--h) * 1ch); text-indent: calc(var(--h) * -1ch); }
 .hang .l:empty::before { content: ' '; }
 .hang .rule { white-space: pre; overflow: hidden; }
-.hang .nb { white-space: nowrap; }
+/* Kept whole on a line of its own if it must, and broken only where it's longer than the line. */
+.hang .nb { display: inline-block; max-width: 100%; text-indent: 0; }
 /* On a phone, lines stay whole and the block scrolls, as a terminal does. */
 @media (max-width: 640px) {
   .hang .l { white-space: pre; padding-left: 0; text-indent: 0; }
+  /* Unless what matters is past the edge: then it wraps, under a small indent. */
+  .hang.whole .l { white-space: pre-wrap; padding-left: 2ch; text-indent: -2ch; }
+  .hang.whole .nb { display: inline; }
   .beside-pom { margin-right: 112px !important; }
 }
 
@@ -159,3 +163,49 @@ dialog.full::backdrop { background: #141213; }
 .edition-switch { display: inline-flex; gap: 4px; }
 .edition-switch button { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--off); background: transparent; color: var(--off); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .edition-switch button[aria-pressed='true'] { border-color: var(--on); background: var(--on); color: var(--ground); }
+
+/* Detail behind a tap (More.astro). Where the browser can, it opens smoothly. */
+.more { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); interpolate-size: allow-keywords; }
+.more + .more { margin-top: 0; }
+.more summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 12px 0; font-weight: 700; cursor: pointer; list-style: none; text-wrap: balance; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: '+'; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 20px; line-height: 23px; font-weight: 500; text-align: center; transition: transform 0.25s ease-out; }
+.more[open] > summary::after { transform: rotate(45deg); }
+.more summary:hover { color: var(--pom); }
+.dk .more summary:hover { color: #f7c9d0; }
+.more-in { padding: 4px 0 24px; }
+.more::details-content { block-size: 0; overflow: clip; transition: block-size 0.3s ease-out, content-visibility 0.3s allow-discrete; }
+.more[open]::details-content { block-size: auto; }
+
+/* Motion: a part comes up once as it's reached (Motion.astro). */
+.reveal { transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.waiting { opacity: 0; transform: translateY(28px); }
+.reveal:nth-child(2) { transition-delay: 0.08s; }
+@media print { .waiting { opacity: 1; transform: none; } }
+
+/* A card that's all one link: it comes forward when pointed at, as only what can be clicked does. */
+.card { position: relative; transition: transform 0.25s ease-out, box-shadow 0.25s ease-out; }
+.card a.whole::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+@media (hover: hover) {
+  .card:hover { transform: scale(1.025); box-shadow: 0 18px 40px rgba(25, 20, 19, 0.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .more summary::after, .more::details-content { transition: none; }
+  .card:hover { transform: none; }
+}
+
+/* The page you're on, in the top bar. */
+header nav a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--pom); }
+
+/* A sentence of a heading: a line breaks between two of them before it breaks inside one. */
+.whole-line { display: inline-block; text-wrap: balance; }
+
+/* The problem: what's said and its code side by side, and under what's said, the arrow on to How it
+   works (Leads.astro). On a phone the arrow comes after the code, so it still points at what's next. */
+.problem { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto 1fr; gap: 20px 48px; grid-template-areas: 'said code' 'finds code'; }
+.problem .said { grid-area: said; }
+.problem .code { grid-area: code; min-width: 0; }
+.problem .finds { grid-area: finds; display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 1160px) {
+  .problem { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 32px; grid-template-areas: 'said' 'code' 'finds'; }
+}

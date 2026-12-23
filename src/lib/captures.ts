@@ -70,29 +70,58 @@ export function cliHtml(text: string): string {
     .join('\n');
 }
 
-// The Rust edition's samples, pinned from proptastic-rs's docs crate (scripts/pin-rust.sh): its
-// snippets are code its tests compile and run, its outputs what those tests printed. The copy must
-// be what the pin names, so a hand edit fails the build.
-import pin from '../captures/rust/pin.json';
+// The Kotlin examples: the same as Java's, run by the same capture (captures/src/test/kotlin).
+const KOTLIN_OUTPUTS = read(import.meta.glob('../captures/kotlin/outputs/*.ansi', { query: '?raw', import: 'default', eager: true }), 'outputs');
+const KOTLIN_SNIPPETS = read(import.meta.glob('../captures/kotlin/snippets/*.kt', { query: '?raw', import: 'default', eager: true }), 'snippets');
+
+/** What the Kotlin property captured as `name` printed, with its escapes. */
+export function kotlinOutput(name: string): string {
+  const text = KOTLIN_OUTPUTS[name];
+  if (text === undefined) throw new Error(`no capture kotlin/outputs/${name}.ansi: just capture`);
+  return text.replace(/\n$/, '');
+}
+
+/** The Kotlin snippet `name`, as it ran. */
+export function kotlinSnippet(name: string): string {
+  const text = KOTLIN_SNIPPETS[name];
+  if (text === undefined) throw new Error(`no snippet kotlin/snippets/${name}.kt: just capture`);
+  return text.replace(/\n$/, '');
+}
+
+// The Rust and Swift samples, pinned from each edition's docs package (scripts/pin-edition.sh):
+// its snippets are code its tests compile and run, its outputs what those tests printed. Each copy
+// must be what its pin names, so a hand edit fails the build.
+import rustPin from '../captures/rust/pin.json';
 import rustRaw from '../captures/rust/rust.json?raw';
+import swiftPin from '../captures/swift/pin.json';
+import swiftRaw from '../captures/swift/swift.json?raw';
 import { createHash } from 'node:crypto';
 
-const RUST = JSON.parse(rustRaw) as { snippets: Record<string, string>; outputs: Record<string, string> };
-const rustSum = createHash('sha256').update(rustRaw).digest('hex');
-if (rustSum !== pin.sha256) {
-  throw new Error(`src/captures/rust/rust.json isn't the copy pin.json names (${rustSum}): sh scripts/pin-rust.sh`);
-}
+type Samples = { snippets: Record<string, string>; outputs: Record<string, string>; coloured?: Record<string, string> };
+
+const pinned = (edition: string, raw: string, pin: { sha256: string }): Samples => {
+  const sum = createHash('sha256').update(raw).digest('hex');
+  if (sum !== pin.sha256) {
+    throw new Error(`src/captures/${edition}/${edition}.json isn't the copy pin.json names (${sum}): just pin-${edition}`);
+  }
+  return JSON.parse(raw) as Samples;
+};
+const RUST = pinned('rust', rustRaw, rustPin);
+const SWIFT = pinned('swift', swiftRaw, swiftPin);
+
+const found = (text: string | undefined, what: string): string => {
+  if (text === undefined) throw new Error(`no ${what}`);
+  return text.replace(/\n+$/, '');
+};
 
 /** The Rust snippet `name`, as it ran. */
-export function rustSnippet(name: string): string {
-  const text = RUST.snippets[name];
-  if (text === undefined) throw new Error(`no Rust snippet ${name}: sh scripts/pin-rust.sh`);
-  return text.replace(/\n$/, '');
-}
+export const rustSnippet = (name: string) => found(RUST.snippets[name], `Rust snippet ${name}: just pin-rust`);
 
 /** What the Rust property captured as `name` printed, with its escapes. */
-export function rustOutput(name: string): string {
-  const text = RUST.outputs[name];
-  if (text === undefined) throw new Error(`no Rust capture ${name}: sh scripts/pin-rust.sh`);
-  return text.replace(/\n$/, '');
-}
+export const rustOutput = (name: string) => found(RUST.outputs[name], `Rust capture ${name}: just pin-rust`);
+
+/** The Swift snippet `name`, as it ran. */
+export const swiftSnippet = (name: string) => found(SWIFT.snippets[name], `Swift snippet ${name}: just pin-swift`);
+
+/** What the Swift property captured as `name` printed, with its escapes where it was captured in colour. */
+export const swiftOutput = (name: string) => found(SWIFT.coloured?.[name] ?? SWIFT.outputs[name], `Swift capture ${name}: just pin-swift`);

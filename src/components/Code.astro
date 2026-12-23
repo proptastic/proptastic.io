@@ -1,0 +1,15 @@
+---
+// One sample, a side for each edition: code, or what a run printed (`hang`).
+import { EDITIONS, type Sides } from '../lib/editions';
+
+interface Props {
+  of: Sides;
+  hang?: boolean;
+  /** On a phone, wrap the lines rather than scroll them. */
+  whole?: boolean;
+  style?: string;
+}
+const { of, hang = false, whole = false, style = 'padding: 22px 24px' } = Astro.props;
+---
+
+{EDITIONS.map(({ id }) => <div class="ed" data-ed={id}><pre class:list={{ hang, whole }} style={style} set:html={of[id]} /></div>)}

@@ -12,7 +12,6 @@ class BillTest {
   @Test
   void aBillOf1000SplitsBetweenFour() {
     var shares = Bill.split(1000, 4);
-
     assertEquals(List.of(250L, 250L, 250L, 250L), shares);
   }
 
@@ -31,7 +30,6 @@ class BillTest {
               long paid = shares.stream()
                   .mapToLong(Long::longValue)
                   .sum();
-
               // the rule: together they paid the whole bill
               assertEquals(totalInCents, paid);
             });
@@ -51,7 +49,6 @@ class BillTest {
               long paid = shares.stream()
                   .mapToLong(Long::longValue)
                   .sum();
-
               assertEquals(totalInCents, paid);
             });
   }

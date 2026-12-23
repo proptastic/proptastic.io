@@ -1,7 +1,7 @@
 // The pages a search engine should know about.
 import type { APIRoute } from 'astro';
 
-const pages = ['/', '/privacy/'];
+const pages = ['/', '/how-it-works/', '/how-sure/', '/privacy/'];
 
 export const GET: APIRoute = ({ site }) =>
   new Response(

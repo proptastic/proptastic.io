@@ -19,7 +19,6 @@ class BillTest {
               long paid = shares.stream()
                   .mapToLong(Long::longValue)
                   .sum();
-
               assertEquals(totalInCents, paid);
             });
     // end snippet

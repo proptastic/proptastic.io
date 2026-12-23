@@ -7,6 +7,5 @@ forAll(longs().atLeast(0).atMost(100_000),
           long paid = shares.stream()
               .mapToLong(Long::longValue)
               .sum();
-
           assertEquals(totalInCents, paid);
         });

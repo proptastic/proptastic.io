@@ -46,7 +46,12 @@ sync-cli *checkout:
 # Pins the Rust samples from proptastic-rs's docs crate: just pin-rust [commit or branch]
 [group('outputs')]
 pin-rust *ref:
-    sh scripts/pin-rust.sh "$@"
+    sh scripts/pin-edition.sh rust "$@"
+
+# Pins the Swift samples from proptastic-swift's docs package: just pin-swift [commit or branch]
+[group('outputs')]
+pin-swift *ref:
+    sh scripts/pin-edition.sh swift "$@"
 
 # Merges a pull request once its checks pass: just merge 7 body.txt [--admin]
 [group('merge')]

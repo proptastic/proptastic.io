@@ -10,7 +10,6 @@ void splittingABillKeepsEveryCent() {
             long paid = shares.stream()
                 .mapToLong(Long::longValue)
                 .sum();
-
             // the rule: together they paid the whole bill
             assertEquals(totalInCents, paid);
           });
