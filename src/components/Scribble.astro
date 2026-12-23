@@ -1,0 +1,57 @@
+---
+// "(or an agent)", written by hand after the headline's last words, with an arrow up to "someone" on
+// the line above. The letters are pen strokes, one path each, so they're written one after another
+// as a pen would. It's CSS alone: with no script, or for anyone who prefers reduced motion, it's
+// simply there. It's placed from the start of "someone" and takes no room in the line, so nothing
+// moves as it's written; the headline breaks its lines itself, so the space is there at any width.
+import { strokes } from '../lib/scribble.mjs';
+
+const START = 0.9; // seconds: after the headline has been read
+const EACH = 0.075;
+
+---
+
+<span class="sr-only"> (or an agent)</span><svg class="scribble" viewBox="0 0 280 124" aria-hidden="true">
+  {strokes.map(({ d, x, y }, i) => <path d={d} pathLength="1" transform={`translate(${x} ${y})`} style={`animation-delay: ${(START + i * EACH).toFixed(3)}s`} />)}
+</svg>
+
+<style>
+  .scribble {
+    position: absolute;
+    left: 2.42em;
+    top: 0.77em;
+    width: 2.92em;
+    height: 1.293em;
+    overflow: visible;
+    transform: rotate(-4deg);
+    fill: none;
+    stroke: #9e1b34;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      opacity: 0;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: write 0.16s ease-out forwards;
+    }
+  }
+  @keyframes write {
+    1% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

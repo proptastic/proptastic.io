@@ -2,6 +2,7 @@
 // `just icons`, after a change to his art. The outputs are committed, so a build needs none of it.
 import { writeFileSync } from 'node:fs';
 import sharp from 'sharp';
+import { strokes } from '../src/lib/scribble.mjs';
 
 const POM = 'public/pom/smiling.webp';
 const GROUND = '#fbf9f7';
@@ -40,13 +41,17 @@ writeFileSync('public/favicon.ico', Buffer.concat([header, png]));
 const words = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
   <rect width="1200" height="630" fill="${GROUND}"/>
   <rect x="0" y="590" width="1200" height="40" fill="#9e1b34"/>
-  <text x="80" y="150" font-family="Helvetica Neue, Arial, sans-serif" font-size="44" font-weight="700" fill="#9e1b34">proptastic</text>
+  <text x="80" y="125" font-family="Helvetica Neue, Arial, sans-serif" font-size="44" font-weight="700" fill="#9e1b34">proptastic</text>
   <text font-family="Helvetica Neue, Arial, sans-serif" font-size="76" font-weight="800" fill="#191413" letter-spacing="-2">
-    <tspan x="80" y="270">A hundred seeds.</tspan>
-    <tspan x="80" y="360">One of them breaks</tspan>
-    <tspan x="80" y="450">your code.</tspan>
+    <tspan x="80" y="235">Your tests pass.</tspan>
+    <tspan x="80" y="315">They only check</tspan>
+    <tspan x="80" y="395">what someone</tspan>
+    <tspan x="80" y="475">thought of.</tspan>
   </text>
-  <text x="80" y="530" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" fill="#3d3532">Property-based testing for Java and Kotlin</text>
+  <g transform="translate(478 392) rotate(-4) scale(0.86)" fill="none" stroke="#9e1b34" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    ${strokes.map(({ d, x, y }) => `<path d="${d}" transform="translate(${x} ${y})"/>`).join('')}
+  </g>
+  <text x="80" y="545" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" fill="#3d3532">Property-based testing for Java, Kotlin, Rust and Swift</text>
 </svg>`;
 const art = await sharp(POM).resize(360, 400, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
 writeFileSync(
