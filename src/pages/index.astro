@@ -40,6 +40,22 @@ const patterns = [
   { name: 'Equals and compare contracts', rule: 'A sort or a hash table can trust what you hand it.', href: `${DOCS}/patterns/laws/` },
 ];
 
+// The two languages a design is written in that proptastic follows code against.
+const specs = [
+  {
+    title: 'Test code against a TLA+ spec',
+    does: "TLC, TLA+'s own checker, works out every state your spec allows. proptastic walks your code through them, names a step the spec doesn't allow, and shrinks the run that got there to a few steps.",
+    href: `${DOCS}/guides/counter-in-tla/`,
+    link: 'Follow a counter in TLA+',
+  },
+  {
+    title: 'Test code against a Lean model',
+    does: 'Lean checks your theorems about the model. proptastic runs that same model beside your code, and shrinks an input where the two disagree to a small one you can read.',
+    href: `${DOCS}/guides/counter-in-lean/`,
+    link: 'Follow a counter in Lean',
+  },
+];
+
 const commands = [
   { cmd: 'proptastic run', does: "Runs the properties through the build's own test runner, and sums up what each found.", href: `${DOCS}/reference/run/` },
   { cmd: 'proptastic fuzz', does: 'Searches for a counterexample for as long as you allow, starting from the inputs kept before.', href: `${DOCS}/reference/fuzz/` },
@@ -122,7 +138,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 
 <Site
   title="proptastic, property-based testing for Java, Kotlin, Rust and Swift"
-  description="Say what must hold for every input, and proptastic finds the input where it doesn't, shrunk to the smallest one. Property-based testing for Java, Kotlin, Rust and Swift, with models, coverage-guided fuzzing and threads on the same idea."
+  description="Tests only check what someone, or an agent, thought of. proptastic finds the input they missed: property-based testing, fuzzing, and TLA+ and Lean models."
 >
 <section id="top" data-section="hero" style="padding: 72px clamp(20px, 5vw, 80px) 88px">
 <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 56px 64px">
@@ -348,6 +364,26 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 ))}
 </ul>
 </div>
+</div>
+</section>
+
+<section id="specs" data-section="specs" style="padding: 96px clamp(20px, 5vw, 80px); background: #f4f0ed">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 800px">
+<p style={sectionLabel}>TLA+ and Lean</p>
+<h2 style={`${h2}; text-wrap: balance`}>Your spec is right. Does the code follow it?</h2>
+<p style="margin: 0; color: #3d3532; font-size: 19px">A design can be checked in TLA+ or proved in Lean, and the code beside it can still get it wrong. proptastic tests the code against the design, in the tests you already run.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+{specs.map((spec) => (
+<div style="flex: 1 1 380px; min-width: 0; background: #fbf9f7; border: 1px solid #d4ccc7; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em">{spec.title}</h3>
+<p style="margin: 0; color: #3d3532">{spec.does}</p>
+<a href={spec.href} style="font-weight: 600; margin-top: auto; padding-top: 6px">{spec.link}</a>
+</div>
+))}
+</div>
+<p style="margin: 0; color: #3d3532">See both on one trading desk, <a href={`${DOCS}/guides/from-design-to-code/`} style="font-weight: 600">from design to code</a>. No spec? <a href={`${DOCS}/guides/follow-a-model/`} style="font-weight: 600">A model can be plain code too</a>.</p>
 </div>
 </section>
 
