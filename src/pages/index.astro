@@ -5,6 +5,7 @@
 import Site from '../layouts/Site.astro';
 import { ansi, hang, lines } from '../lib/ansi';
 import Ed from '../components/Ed.astro';
+import Scribble from '../components/Scribble.astro';
 import EditionSwitch from '../components/EditionSwitch.astro';
 import { cli, cliHtml, output, rustOutput, rustSnippet, snippet, VERSION } from '../lib/captures';
 import { dots, MODES } from '../lib/dots';
@@ -130,8 +131,8 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <span style="color: #9e1b34">Property-based testing for Java, Kotlin, Rust and Swift</span>
 <span style="background: #f8e1e5; color: #6b1022; padding: 3px 12px; border-radius: 999px">1.2 is out</span>
 </div>
-<h1 style="margin: 0; font-size: clamp(44px, 6.2vw, 84px); line-height: 0.98; letter-spacing: -0.035em; font-weight: 800">A hundred seeds. One of them breaks your code.</h1>
-<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #3d3532; max-width: 560px">A test you write by hand checks the inputs you thought of. Bugs live in the ones you didn't. Say what must hold for every input, and proptastic finds the input where it doesn't, shrunk to the smallest one.</p>
+<h1 style="margin: 0; font-size: clamp(42px, 5.2vw, 70px); line-height: 1; letter-spacing: -0.035em; font-weight: 800">Your tests pass. They only check what <span style="white-space: nowrap">someone<Scribble /></span> thought of.</h1>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #3d3532; max-width: 560px">Bugs live in the inputs no one considered. Give proptastic one rule that must always hold: it hunts for the input that breaks it, and hands you the smallest one.</p>
 <div style="display: flex; flex-direction: column; gap: 8px; max-width: 600px">
 <div style="display: flex; align-items: center; gap: 12px; background: #141213; border-radius: 12px; padding: 8px 8px 8px 18px">
 <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 4px 0">
@@ -159,7 +160,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <a href="#how" style="background: #9e1b34; color: #fbf9f7; text-decoration: none; font-weight: 700; padding: 11px 22px; border-radius: 999px">See how it works</a>
 <a href={`${DOCS}/getting-started/quickstart/`} style="font-weight: 600; padding: 11px 0">Quickstart, in five minutes</a>
 </div>
-<p style="margin: 0; font-size: 15px; color: #5f5651; max-width: 560px">A property sits in a plain <code>@Test</code>: Gradle or Maven, with JUnit 5, JUnit 4, TestNG, Kotest or Spock, on JDK 17 or later. In Rust, a plain <code>#[test]</code>, run by <code>cargo test</code> or nextest, on Rust 1.85 or later. In Swift, a Swift Testing <code>@Test</code> or an XCTest case, with SwiftPM or Xcode, on Swift 6.2 or later.</p>
+<p style="margin: 0; font-size: 15px; color: #5f5651; max-width: 560px">It runs in the tests you already have: JUnit, TestNG, Kotest, Spock, <code>cargo test</code>, Swift Testing or XCTest.</p>
 </div>
 
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">

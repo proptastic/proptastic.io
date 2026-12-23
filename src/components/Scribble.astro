@@ -1,0 +1,89 @@
+---
+// "(or an agent)", written by hand beside "someone" in the headline, with an arrow back to it. The
+// letters are pen strokes, one path each, so they're written one after another as a pen would. It's
+// CSS alone: with no script, or for anyone who prefers reduced motion, it's simply there. It takes
+// its place in the line from the start, so nothing moves as it's written.
+type Letter = { width: number; strokes: string[] };
+
+// Each on a baseline at 0, a small letter 28 high.
+const LETTERS: Record<string, Letter> = {
+  '(': { width: 13, strokes: ['M11,-43 C-1,-30 -2,-3 9,11'] },
+  ')': { width: 13, strokes: ['M1,-43 C14,-31 14,-3 0,12'] },
+  o: { width: 27, strokes: ['M17,-27 C6,-31 0,-20 2,-10 C4,3 21,3 24,-10 C26,-21 20,-29 12,-28'] },
+  r: { width: 22, strokes: ['M3,-27 L5,0', 'M5,-14 C8,-23 13,-29 20,-26'] },
+  a: { width: 30, strokes: ['M23,-23 C14,-33 1,-22 3,-9 C5,3 19,1 23,-21', 'M24,-27 C23,-14 22,-3 28,-1'] },
+  n: { width: 29, strokes: ['M3,-27 L4,0', 'M4,-15 C9,-28 21,-32 22,-18 L25,0'] },
+  g: { width: 30, strokes: ['M23,-23 C14,-33 1,-22 3,-9 C5,3 19,1 23,-21', 'M24,-27 C25,-8 27,11 19,18 C12,24 4,20 3,13'] },
+  e: { width: 26, strokes: ['M3,-13 C12,-12 22,-16 20,-23 C17,-32 3,-28 3,-12 C3,3 17,3 24,-5'] },
+  t: { width: 21, strokes: ['M10,-41 C9,-25 7,-2 18,-1', 'M1,-27 L20,-29'] },
+};
+
+const words = [
+  { text: '(or an', x: 48, y: 44 },
+  { text: 'agent)', x: 58, y: 96 },
+];
+
+const START = 0.9; // seconds: after the headline has been read
+const EACH = 0.075;
+
+const strokes: { d: string; x: number; y: number }[] = [
+  { d: 'M44,62 C31,72 18,70 6,58', x: 0, y: 0 },
+  { d: 'M7,71 L5,57 L19,58', x: 0, y: 0 },
+];
+for (const { text, x, y } of words) {
+  let at = x;
+  for (const letter of text) {
+    if (letter === ' ') {
+      at += 13;
+      continue;
+    }
+    strokes.push(...LETTERS[letter].strokes.map((d) => ({ d, x: at, y })));
+    at += LETTERS[letter].width;
+  }
+}
+---
+
+<span class="sr-only"> (or an agent)</span><svg class="scribble" viewBox="0 0 206 122" aria-hidden="true">
+  {strokes.map(({ d, x, y }, i) => <path d={d} pathLength="1" transform={`translate(${x} ${y})`} style={`animation-delay: ${(START + i * EACH).toFixed(3)}s`} />)}
+</svg>
+
+<style>
+  .scribble {
+    display: inline-block;
+    width: 2.35em;
+    height: 1.392em;
+    margin: -0.36em 0 -0.36em 0.08em;
+    vertical-align: middle;
+    overflow: visible;
+    transform: rotate(-5deg);
+    fill: none;
+    stroke: #9e1b34;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      opacity: 0;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: write 0.16s ease-out forwards;
+    }
+  }
+  @keyframes write {
+    1% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
