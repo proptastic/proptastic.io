@@ -11,6 +11,6 @@ export const column = 'max-width: 1160px; margin: 0 auto; display: flex; flex-di
 /** A step: its words on one side, what it shows on the other. */
 export const row = 'display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: flex-start';
 export const words = 'flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px';
-export const shown = 'flex: 1.4 1 480px; min-width: 0; background: #f4f0ed; border-radius: 16px';
-export const terminal = 'flex: 1.4 1 480px; min-width: 0; background: #141213; border-radius: 16px; color: #d4cecd';
+export const shown = 'flex: 1.6 1 600px; min-width: 0; background: #f4f0ed; border-radius: 16px';
+export const terminal = 'flex: 1.6 1 600px; min-width: 0; background: #141213; border-radius: 16px; color: #d4cecd';
 export const onward = 'font-weight: 600; align-self: flex-start; padding: 6px 0';

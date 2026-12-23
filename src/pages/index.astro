@@ -13,7 +13,7 @@ import Scribble from '../components/Scribble.astro';
 import EditionSwitch from '../components/EditionSwitch.astro';
 import { cli, cliHtml, rustOutput, VERSION } from '../lib/captures';
 import { dots, MODES } from '../lib/dots';
-import { column, h2, lead, onward, section, sectionLabel, shown, terminal, text } from '../lib/look';
+import { column, h2, lead, onward, section, sectionLabel, text } from '../lib/look';
 import { bill, calendar, sort, threads } from '../lib/samples';
 import { DOCS, INSTALL, MUTASTIC, REPOSITORY, REPOSITORY_CLI, REPOSITORY_SWIFT, SPECTASTIC, SWIFT_VERSION } from '../site';
 
@@ -201,9 +201,9 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <h2 style={h2}><span class="whole-line">Say the rule.</span> <span class="whole-line">Get the smallest input that breaks it.</span></h2>
 <p style={lead}>However big the bill and however many people, the shares add up to the bill. Write that once, and proptastic looks for a bill where they don't.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
-<div style={shown.replace('1.4', '1')}><Code of={bill.property} /></div>
-<div class="dk" style={terminal.replace('1.4', '1')}><Code of={bill.failure} hang /></div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="background: #f4f0ed; border-radius: 16px"><Code of={bill.property} /></div>
+<div class="dk" style="background: #141213; border-radius: 16px; color: #d4cecd"><Code of={bill.failure} hang /></div>
 </div>
 <a href="/how-it-works/" style={onward}>See it from the rule to the fix</a>
 </div>
@@ -351,14 +351,14 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 <More label="Set it up for your agent">
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
-<div style="flex: 1 1 420px; min-width: 0; background: #f4f0ed; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="flex: 1 1 520px; min-width: 0; background: #f4f0ed; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
 <p style="margin: 0; font-weight: 700">Claude Code <span style="font-weight: 400; color: #5f5651">· in <code>.claude/settings.json</code></span></p>
 <pre>{`{
   "env": { "PROPTASTIC_AGENT": "1" },
   "permissions": { "allow": ["Bash(proptastic:*)"] }
 }`}</pre>
 </div>
-<div style="flex: 1 1 420px; min-width: 0; background: #f4f0ed; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="flex: 1 1 520px; min-width: 0; background: #f4f0ed; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
 <p style="margin: 0; font-weight: 700">Any other agent, or a tool</p>
 <pre>proptastic run --format=agent   <span class="jc"># the same, for a whole run</span>
 proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre>
