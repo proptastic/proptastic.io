@@ -1,0 +1,14 @@
+---
+// Detail behind a tap: its label shows, and what's in it opens under it. A plain <details>, so it
+// works with no script, a browser's find opens it, and a search engine reads what's inside.
+interface Props {
+  label: string;
+  open?: boolean;
+}
+const { label, open = false } = Astro.props;
+---
+
+<details class="more" open={open}>
+  <summary>{label}</summary>
+  <div class="more-in"><slot /></div>
+</details>
