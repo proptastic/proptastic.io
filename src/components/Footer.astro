@@ -1,5 +1,5 @@
 ---
-import { DOCS, MUTASTIC, REPOSITORY, REPOSITORY_CLI, SPECTASTIC } from '../site';
+import { AUTHOR, DOCS, MUTASTIC, REPOSITORY, REPOSITORY_CLI, SPECTASTIC } from '../site';
 
 const links = [
   { href: `${DOCS}/`, label: 'Docs' },
@@ -20,6 +20,6 @@ const links = [
 <nav aria-label="Footer" style="display: flex; flex-wrap: wrap; gap: 6px 24px">
 {links.map((link) => <a href={link.href} style="padding: 10px 0">{link.label}</a>)}
 </nav>
-<span style="padding: 10px 0">Apache License 2.0</span>
+<span style="padding: 10px 0">© 2026 <a href={AUTHOR.site}>{AUTHOR.name}</a> and contributors · Apache License 2.0</span>
 </div>
 </footer>

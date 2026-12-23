@@ -11,6 +11,8 @@ export const REPOSITORY_SWIFT = 'https://github.com/proptastic/proptastic-swift'
 export const SWIFT_VERSION = '1.2.0';
 export const MUTASTIC = 'https://mutastic.io';
 export const SPECTASTIC = 'https://spectastic.io';
+/** Who holds the copyright, with the people who contributed, as the footer says. */
+export const AUTHOR = { name: 'Brian Corbin', site: 'https://briancorbin.xyz' };
 
 /** The command the hero offers: public/install.sh, proptastic-rs's installer (README.md). */
 export const INSTALL = 'curl -fsSL https://proptastic.io/install.sh | sh';
