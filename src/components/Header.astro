@@ -1,12 +1,12 @@
 ---
-// The top bar on every page: Pom and the name, then the home page's sections, the docs and the
+// The top bar on every page: Pom and the name, then what the site covers, the docs and the
 // repository.
 import { DOCS, REPOSITORY } from '../site';
 
 const links = [
-  { href: '/#how', label: 'How it works' },
+  { href: '/how-it-works/', label: 'How it works' },
   { href: '/#searches', label: 'Beyond values' },
-  { href: '/#sure', label: 'How sure' },
+  { href: '/how-sure/', label: 'How sure' },
   { href: '/#agents', label: 'Agents' },
   { href: `${DOCS}/`, label: 'Docs' },
 ];
@@ -19,7 +19,7 @@ const links = [
 <span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em">proptastic</span>
 </a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 16px; font-weight: 500">
-{links.map((link) => <a href={link.href} style="color: #3d3532; text-decoration: none; padding: 10px 0">{link.label}</a>)}
+{links.map((link) => <a href={link.href} aria-current={Astro.url.pathname === link.href ? 'page' : undefined} style="color: #3d3532; text-decoration: none; padding: 10px 0">{link.label}</a>)}
 <a href={REPOSITORY} style="color: #fbf9f7; background: #191413; text-decoration: none; padding: 9px 16px; border-radius: 999px">GitHub</a>
 </nav>
 </div>

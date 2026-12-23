@@ -8,7 +8,7 @@ The website for proptastic. The library and its docs are at
 
 | Site | What it is | Where it's built |
 |---|---|---|
-| `proptastic.io` | The home page, the privacy page and the installers | Here: an Astro site, deployed by `.github/workflows/deploy.yml` |
+| `proptastic.io` | The home page, how it works, how sure a pass is, the privacy page and the installers | Here: an Astro site, deployed by `.github/workflows/deploy.yml` |
 | `docs.proptastic.io` | The documentation | In the proptastic repo (`docs/`), deployed by its `docs.yml` |
 
 ## Commands
@@ -34,6 +34,9 @@ rest work as before. There's no deploy command: a push to `main` deploys.
   drawn. `src/site.ts` holds the links and the Umami settings. Every output and every code
   sample on the page comes from `src/captures/` (below), never typed in: a card can't drift
   from what proptastic prints.
+- The home page shows one strong example of each idea and links to the page that tells it whole:
+  `/how-it-works/` and `/how-sure/`. What pages share is in `src/lib/look.ts` (styles) and
+  `src/lib/samples.ts` (captures, coloured and marked).
 - `src/lib/ansi.ts` turns captured terminal colour into the design's classes, and hangs a
   long line's continuation under its label, as a terminal would. `src/lib/java.ts` colours the
   Java samples.
@@ -92,8 +95,9 @@ docs' own `/privacy/` does, so a new event, or a change to what one sends, chang
 | `scroll-depth` | `percent` (25, 50, 75 or 100) | The bottom of the screen reaches that far down the page. Once each per page view; a jump counts the depths it passed. |
 
 The sections are each page's `<section data-section="…">`: on the home page `hero`, `problem`,
-`how`, `searches`, `sure`, `command`, `agents`, `family`, `editions` and `cta`, and `privacy` on
-`/privacy/`. A new section gets its own name; keep the old ones, so counts stay comparable.
+`how`, `searches`, `specs`, `sure`, `command`, `agents`, `family`, `editions` and `cta`;
+`how-start`, `how-steps` and `patterns` on `/how-it-works/`; `sure-start`, `sure-steps` and
+`sure-limits` on `/how-sure/`; and `privacy` on `/privacy/`. A new section gets its own name; keep the old ones, so counts stay comparable.
 Section time and scroll depth come from `src/components/Attention.astro`, mutastic.io's, with
 observers only.
 

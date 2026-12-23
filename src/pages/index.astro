@@ -5,13 +5,17 @@
 import Site from '../layouts/Site.astro';
 import { ansi, hang, lines } from '../lib/ansi';
 import Ed from '../components/Ed.astro';
+import Code from '../components/Code.astro';
+import Cta from '../components/Cta.astro';
 import More from '../components/More.astro';
 import Scribble from '../components/Scribble.astro';
 import EditionSwitch from '../components/EditionSwitch.astro';
 import { cli, cliHtml, output, rustOutput, rustSnippet, snippet, VERSION } from '../lib/captures';
 import { dots, MODES } from '../lib/dots';
 import { java } from '../lib/java';
+import { column, h2, lead, onward, section, sectionLabel, shown, terminal, text } from '../lib/look';
 import { rust } from '../lib/rust';
+import { bill, calendar } from '../lib/samples';
 import { DOCS, INSTALL, MUTASTIC, REPOSITORY, REPOSITORY_CLI, REPOSITORY_SWIFT, SPECTASTIC, SWIFT_VERSION } from '../site';
 
 // One entry per way to add the library.
@@ -29,17 +33,6 @@ const libs = [
 const startMode = 'property';
 const startDots = dots(startMode);
 const startCaption = MODES.find((m) => m.id === startMode)!.caption;
-
-const patterns = [
-  { name: 'Round trip', rule: 'Undoing gives back what you started with.', href: `${DOCS}/patterns/round-trip/` },
-  { name: 'Idempotence', rule: 'Doing it twice is doing it once.', href: `${DOCS}/patterns/idempotence/` },
-  { name: 'Invariant', rule: 'A rule holds after every operation.', href: `${DOCS}/patterns/invariant/` },
-  { name: 'Commutativity', rule: "The order of two inputs doesn't matter.", href: `${DOCS}/patterns/commutativity/` },
-  { name: 'Conservation', rule: 'Nothing is made or lost.', href: `${DOCS}/patterns/conservation/` },
-  { name: 'Compare with a reference', rule: 'A simple way and the clever way agree.', href: `${DOCS}/patterns/compare-with-a-reference/` },
-  { name: 'Metamorphic', rule: 'Changing the input changes the answer as it should.', href: `${DOCS}/patterns/metamorphic/` },
-  { name: 'Equals and compare contracts', rule: 'A sort or a hash table can trust what you hand it.', href: `${DOCS}/patterns/laws/` },
-];
 
 // The two languages a design is written in that proptastic follows code against.
 const specs = [
@@ -66,7 +59,6 @@ const commands = [
 ];
 
 // The outputs.
-const bill = output('bill');
 const sort = output('sort');
 const leap = output('leap-every-case');
 const threads = output('threads');
@@ -79,7 +71,6 @@ const agent = output('sort-agent');
 
 // The Rust edition's, from proptastic-rs's docs crate (src/lib/captures.ts).
 const rs = {
-  bill: rustOutput('bill/failure'),
   sort: rustOutput('quickstart/coloured'),
   leap: rustOutput('calendar/every-case'),
   threads: rustOutput('shared-account/withdrawals'),
@@ -101,17 +92,6 @@ const agentColours = (text: string) => text
 const agentHtml = agentColours(agent);
 const rsAgentHtml = agentColours(rs.agent);
 
-// The pin line in the pinned snippet, marked as the design marks it.
-const markPin = (html: string) => html.replace(
-  /^(.*\.example\(.*)\n/m,
-  '<span style="display: block; background: #f8e1e5; margin: 0 -24px; padding: 0 24px">$1</span>',
-);
-const pinned = markPin(java(snippet('bill-pinned')));
-const rsPinned = markPin(rust(rustSnippet('bill-pinned')));
-
-/** How sure a pass is, its bound marked as the design marks it. */
-const markSure = (text: string) => hang(ansi(text)).replace(/(under \d+%)/, '<span style="background: #f8e1e5; font-weight: 700">$1</span>');
-
 const searches = [
   { id: 'values', title: 'Values', href: `${DOCS}/concepts/properties/` },
   { id: 'models', title: 'Steps and models', href: `${DOCS}/guides/follow-a-model/` },
@@ -131,8 +111,6 @@ const panelCode = 'background: #141213; border: 1px solid #353031; border-radius
 const panelNote = 'margin: 0; color: #d4cecd; font-size: 15.5px; border-top: 1px solid #353031; padding-top: 14px';
 const panelOut = 'flex: 1.5 1 520px; min-width: 0; background: #141213; border: 1px solid #353031; border-radius: 14px; color: #d4cecd';
 const panelOutHead = 'margin: 0; padding: 11px 20px; border-bottom: 1px solid #353031; font-size: 13px; font-weight: 600; color: #a29b9c';
-const sectionLabel = 'margin: 0; font-size: 15px; font-weight: 700; color: #9e1b34';
-const h2 = 'margin: 0; font-size: clamp(34px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance';
 const badge = 'font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px; margin-right: 8px';
 const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 ---
@@ -221,10 +199,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 <div style="padding: 12px 20px; border-bottom: 1px solid #ebe5e1; font-size: 13.5px">
 <Ed><code slot="java" style="background: none; padding: 0; color: #5f5651">Bill.java</code><code slot="rust" style="background: none; padding: 0; color: #5f5651">src/bill.rs</code></Ed>
 </div>
-<Ed>
-<pre slot="java" style="padding: 20px; font-size: 13px" set:html={java(snippet('bill')).replace('totalInCents / people)', '<span style="background: #f8e1e5">totalInCents / people</span>)')}></pre>
-<pre slot="rust" style="padding: 20px; font-size: 13px" set:html={rust(rustSnippet('bill')).replace('total_in_cents / u64::from(people)', '<span style="background: #f8e1e5">total_in_cents / u64::from(people)</span>')}></pre>
-</Ed>
+<Code of={bill.code} pad="20px; font-size: 13px" />
 </div>
 <div style="background: #fbf9f7; border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #ebe5e1; font-size: 13.5px">
@@ -240,56 +215,18 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 </section>
 
-<section id="how" data-section="how" style="padding: clamp(60px, 8vw, 96px) clamp(20px, 5vw, 80px)">
-<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
+<section id="how" data-section="how" style={section}>
+<div style={column}>
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
 <p style={sectionLabel}>How it works</p>
-<h2 style={h2}>Say the rule. Read the smallest input that breaks it. Keep it.</h2>
+<h2 style={h2}><span class="whole-line">Say the rule.</span> <span class="whole-line">Get the smallest input that breaks it.</span></h2>
+<p style={lead}>However big the bill and however many people, the shares add up to the bill. Write that once, and proptastic looks for a bill where they don't.</p>
 </div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: flex-start">
-<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-<p style="margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 700; color: #9e1b34">01 Say</p>
-<h3 style="margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em">Write what must hold, for every input</h3>
-<p style="margin: 0; color: #3d3532">A property is a rule, not a case: however big the bill and however many people, the shares add up to the bill. <Ed inline><code slot="java">forAll</code><code slot="rust">for_all</code></Ed> says which inputs, <code>check</code> says the rule.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style={shown.replace('1.4', '1')}><Code of={bill.property} /></div>
+<div class="dk" style={terminal.replace('1.4', '1')}><Code of={bill.failure} hang /></div>
 </div>
-<div style="flex: 1.4 1 480px; min-width: 0; background: #f4f0ed; border-radius: 16px">
-<Ed>
-<pre slot="java" style="padding: 22px 24px" set:html={java(snippet('bill-property'))}></pre>
-<pre slot="rust" style="padding: 22px 24px" set:html={rust(rustSnippet('bill-property'))}></pre>
-</Ed>
-</div>
-</div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: flex-start">
-<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-<img src="/pom/one-seed.webp" alt="Pom holding up one seed" width="84" height="103" style="width: 84px; height: 103px; object-fit: contain; margin-bottom: 4px" />
-<p style="margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 700; color: #9e1b34">02 Shrink</p>
-<h3 style="margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em">Get the smallest input that still fails</h3>
-<p style="margin: 0; color: #3d3532">proptastic draws many inputs, leaning to the edges where bugs live. When one fails, it shrinks it: the smallest bill and the fewest people that lose a cent.</p>
-<p style="margin: 0; font-size: 16px; color: #3d3532">With one person nothing can be lost, so two is as small as it gets.</p>
-</div>
-<div class="dk" style="flex: 1.4 1 480px; min-width: 0; background: #141213; border-radius: 16px; color: #d4cecd">
-<Ed>
-<pre slot="java" class="hang" style="padding: 22px 24px" set:html={hang(ansi(bill))}></pre>
-<pre slot="rust" class="hang" style="padding: 22px 24px" set:html={hang(ansi(rs.bill))}></pre>
-</Ed>
-</div>
-</div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: flex-start">
-<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-<p style="margin: 0; font-family: var(--mono); font-size: 14px; font-weight: 700; color: #9e1b34">03 Pin</p>
-<h3 style="margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em">Paste one line, and it runs first, every time</h3>
-<p style="margin: 0; color: #3d3532">The failure prints the line that keeps it as a test, and the command that draws the same inputs again from the same seed. Give the leftover cents to the first few people, and the pin stays to say so.</p>
-</div>
-<div style="flex: 1.4 1 480px; min-width: 0; background: #f4f0ed; border-radius: 16px">
-<Ed>
-<pre slot="java" style="padding: 22px 24px" set:html={pinned}></pre>
-<pre slot="rust" style="padding: 22px 24px" set:html={rsPinned}></pre>
-</Ed>
-</div>
-</div>
+<a href="/how-it-works/" style={onward}>See it from the rule to the fix</a>
 </div>
 </section>
 
@@ -357,13 +294,6 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 </div>
 
-<More label="Not sure what rule to write? Start with one of these">
-<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px">
-{patterns.map((p) => (
-<li class="card" style="flex: 1 1 300px; min-width: 0; border: 1px solid #353031; border-radius: 12px; padding: 14px 18px; font-size: 15.5px; color: #d4cecd"><a class="whole" href={p.href} style="font-weight: 700; display: block">{p.name}</a>{p.rule}</li>
-))}
-</ul>
-</More>
 </div>
 </section>
 
@@ -387,39 +317,17 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 </section>
 
-<section id="sure" data-section="sure" style="padding: clamp(60px, 8vw, 96px) clamp(20px, 5vw, 80px)">
-<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-start">
+<section id="sure" data-section="sure" style={section}>
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px 72px; align-items: center">
 <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <p style={sectionLabel}>How sure is a pass?</p>
-<h2 style={h2}>A green tick is silent on every input that wasn't tried.</h2>
-<p style="margin: 0; color: #3d3532">So when a property follows a model or a spec, or runs on threads, proptastic says how sure a pass is. Not a score: a bound, with its confidence.</p>
-<p style="margin: 0; color: #3d3532">This calendar forgets that every 400th year is a leap year: 7 wrong years in 3,000. Ten tries pass. A hundred pass. The line says how little that proves.</p>
-<a href={`${DOCS}/concepts/how-sure-is-a-pass/`} style="font-weight: 600">Work through it on one leap-year rule</a>
+<h2 style={h2}><span class="whole-line">A hundred tries passed.</span> <span class="whole-line">The bug is still there.</span></h2>
+<p style={text}>A green tick is silent on every input that wasn't tried. When a property follows a model or a spec, or runs on threads, proptastic says how much a pass leaves open.</p>
+<a href="/how-sure/" style={onward}>Watch the bug get caught</a>
 </div>
-<div class="light" style="flex: 1.2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<div style="border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
-<p style="margin: 0; padding: 10px 20px; font-size: 13.5px; font-weight: 700; color: #5f5651; border-bottom: 1px solid #ebe5e1">Ten tries</p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={markSure(output('leap-ten'))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={markSure(rustOutput('calendar-passes/ten-tries'))}></pre>
-</Ed>
-</div>
-<div style="border: 1.5px solid #191413; border-radius: 16px; overflow: hidden">
-<p style="margin: 0; padding: 10px 20px; font-size: 13.5px; font-weight: 700; color: #fbf9f7; background: #191413">A model that names its cases</p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={hang(ansi(leap))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={hang(ansi(rs.leap))}></pre>
-</Ed>
-</div>
-<More label="And a hundred tries?">
-<div style="border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
-<p style="margin: 0; padding: 10px 20px; font-size: 13.5px; font-weight: 700; color: #5f5651; border-bottom: 1px solid #ebe5e1">A hundred tries</p>
-<Ed>
-<pre slot="java" class="hang" style="padding: 18px 20px" set:html={markSure(output('leap-hundred'))}></pre>
-<pre slot="rust" class="hang" style="padding: 18px 20px" set:html={markSure(rustOutput('calendar-passes/a-hundred-tries'))}></pre>
-</Ed>
-</div>
-</More>
+<div class="light" style="flex: 1.2 1 520px; min-width: 0; border: 1px solid #d4ccc7; border-radius: 16px; overflow: hidden">
+<p style="margin: 0; padding: 10px 20px; font-size: 13.5px; font-weight: 700; color: #5f5651; border-bottom: 1px solid #ebe5e1">A calendar with a bug, after a hundred tries</p>
+<Code of={calendar.hundred} hang whole pad="18px 20px" />
 </div>
 </div>
 </section>
@@ -553,19 +461,7 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 </div>
 </section>
 
-<section data-section="cta" class="dk" style="padding: 104px clamp(20px, 5vw, 80px); background: #5c1f2d; color: #f7f5f4">
-<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 64px">
-<img src="/pom/delighted.webp" alt="Pom, delighted" width="220" height="238" style="flex: none; width: 220px; height: 238px; object-fit: contain" />
-<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-<h2 style="margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 0.98; letter-spacing: -0.035em; font-weight: 800">Crack your tests open.</h2>
-<p style="margin: 0; font-size: 20px; color: #f7dfe3; max-width: 560px">Write one property, run it, read its failure, pin it, fix it. The quickstart takes five minutes.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href={`${DOCS}/getting-started/quickstart/`} style="background: #fbf9f7; color: #191413; text-decoration: none; font-weight: 700; padding: 13px 26px; border-radius: 999px">Start the quickstart</a>
-<a href={REPOSITORY} style="border: 1.5px solid #f7f5f4; color: #f7f5f4; text-decoration: none; font-weight: 700; padding: 11.5px 26px; border-radius: 999px">Star it on GitHub</a>
-</div>
-</div>
-</div>
-</section>
+<Cta />
 
 <dialog class="dk full" aria-label="One idea, four searches" data-searches>
 <div style="max-width: 1240px; margin: 0 auto; padding: clamp(16px, 3vw, 40px); display: flex; flex-direction: column; gap: 20px">

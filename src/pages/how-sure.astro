@@ -1,0 +1,98 @@
+---
+// /how-sure/: one bug, three runs in order: ten tries pass, a hundred pass, naming the cases
+// catches it. The full working is the docs' own page.
+import Code from '../components/Code.astro';
+import Cta from '../components/Cta.astro';
+import EditionSwitch from '../components/EditionSwitch.astro';
+import Site from '../layouts/Site.astro';
+import { column, h1, h2, h3, lead, onward, row, section, sectionLabel, shown, step, terminal, text, words } from '../lib/look';
+import { calendar } from '../lib/samples';
+import { DOCS } from '../site';
+
+const limits = [
+  { title: 'The inputs you described', says: "It speaks for inputs drawn the way the property draws them. An input your property can't draw isn't covered." },
+  { title: 'The model you wrote', says: 'The code is compared with your model. If both are wrong in the same way, they agree.' },
+  { title: 'A bound, not a score', says: "95% confidence means a failure more common than the bound would nearly always have shown by now. It doesn't mean there isn't one." },
+];
+---
+
+<Site
+  title="How sure is a passing test? | proptastic"
+  description="A bug that passes ten tries, then a hundred. See how proptastic says what a pass leaves open, and how naming a rule's cases catches the bug."
+>
+<section id="top" data-section="sure-start" style={section}>
+<div style={column}>
+<div style="display: flex; flex-direction: column; gap: 18px; max-width: 860px">
+<p style={sectionLabel}>How sure is a pass?</p>
+<h1 style={h1}>A green tick is silent on what wasn't tried.</h1>
+<p style={lead}>So proptastic says how much a pass leaves open, when a property follows a model or a spec, or runs on threads. Here's one bug, and three runs at it.</p>
+</div>
+<div style={row}>
+<div style={words}>
+<h2 style={h3}>The bug</h2>
+<p style={text}>A century isn't a leap year, unless it's a multiple of 400. This calendar forgets the last part.</p>
+<p style={text}>It's wrong about 400, 800 and every 400th year to 2800: 7 years in 3,000.</p>
+<div style="padding-top: 8px"><EditionSwitch /></div>
+</div>
+<div style={shown}><Code of={calendar.code} /></div>
+</div>
+</div>
+</section>
+
+<section data-section="sure-steps" style={`${section}; background: #f4f0ed`}>
+<div style={`${column}; gap: clamp(56px, 7vw, 88px)`}>
+<div style={row}>
+<div style={words}>
+<p style={step}>01 Ten tries</p>
+<h2 style={h3}><span class="whole-line">It passes.</span> <span class="whole-line">That proves very little.</span></h2>
+<p style={text}>The test compares the calendar with a model of the rule. Ten years, no difference.</p>
+<p style={text}>But a bug in as many as a quarter of the years it draws could still slip by, and the line says so.</p>
+</div>
+<div class="light" style={`${shown}; background: #fbf9f7`}><Code of={calendar.ten} hang whole /></div>
+</div>
+
+<div style={row}>
+<div style={words}>
+<p style={step}>02 A hundred tries</p>
+<h2 style={h3}><span class="whole-line">It passes again.</span> <span class="whole-line">The gap is smaller.</span></h2>
+<p style={text}>Ten times the tries, and the bound drops to 3%. This bug is far rarer than that, so it's still inside the gap.</p>
+</div>
+<div class="light" style={`${shown}; background: #fbf9f7`}><Code of={calendar.hundred} hang whole /></div>
+</div>
+
+<div style={row}>
+<div style={words}>
+<img src="/pom/startled.webp" alt="Pom, startled" width="96" height="109" style="width: 96px; height: 109px; object-fit: contain; margin-bottom: 4px" />
+<p style={step}>03 Name the cases</p>
+<h2 style={h3}>Caught, in the year 400</h2>
+<p style={text}>More tries would help a little. Saying where the rule changes helps a lot: the model names its four kinds of year, and the property draws the centuries often.</p>
+<p style={text}>Now the rare case gets tried, and the failure says which one it was.</p>
+</div>
+<div style="flex: 1.4 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #fbf9f7; border-radius: 16px"><Code of={calendar.cases} /></div>
+<div class="dk" style="background: #141213; border-radius: 16px; color: #d4cecd"><Code of={calendar.caught} hang /></div>
+</div>
+</div>
+</div>
+</section>
+
+<section data-section="sure-limits" style={section}>
+<div style={column}>
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
+<p style={sectionLabel}>Read it right</p>
+<h2 style={h2}>What the line doesn't promise.</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 32px 48px">
+{limits.map((limit) => (
+<div style="border-top: 1.5px solid #191413; padding-top: 18px; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 20px; letter-spacing: -0.01em">{limit.title}</h3>
+<p style={text}>{limit.says}</p>
+</div>
+))}
+</div>
+<a href={`${DOCS}/concepts/how-sure-is-a-pass/`} style={onward}>Work through the numbers in the docs</a>
+</div>
+</section>
+
+<Cta />
+</Site>
