@@ -1,7 +1,7 @@
 // The captures the pages show, a side for each edition, coloured and marked as the design marks
 // them. Which capture is whose is said once, here.
 import { ansi, escape, hang, lines } from './ansi';
-import { kotlinOutput, kotlinSnippet, output, rustOutput, rustSnippet, snippet, swiftOutput, swiftSnippet } from './captures';
+import { fixed, kotlinOutput, kotlinSnippet, output, rustOutput, rustSnippet, snippet, swiftOutput, swiftSnippet } from './captures';
 import * as colour from './code';
 import { EDITIONS, type Sides } from './editions';
 
@@ -73,6 +73,14 @@ const outputs = (name: string, rust: string, swift: string): Sides => ({
   swift: swiftOutput(swift),
 });
 
+/** What a run found, without the lines after it that say how it ran and where its reports are. */
+const result = (sides: Sides) =>
+  each(sides, (text, id) => {
+    const at = text.search(/^\s+Ran  /m);
+    if (at < 0) throw new Error(`no Ran line in ${id}'s passing run`);
+    return text.slice(0, at).trimEnd();
+  });
+
 /** The split that loses a cent. */
 export const bill = {
   code: mark(code(snippets('bill', 'bill', 'bill')), {
@@ -85,6 +93,16 @@ export const bill = {
   property: code(snippets('bill-property', 'bill-property', 'bill-property')),
   failure: printed(outputs('bill', 'bill/failure', 'bill/failure')),
   pinned: each(code(snippets('bill-pinned', 'bill-pinned', 'bill-pinned')), markPin),
+  fixed: mark(code({ rust: fixed('bill.rs'), java: fixed('bill.java'), kotlin: fixed('bill.kt'), swift: fixed('bill.swift') }), {
+    rust: 'person &lt; left_over { share + 1 }',
+    java: 'person &lt; leftOver ? share + 1',
+    kotlin: '(person &lt; leftOver) share + 1',
+    swift: 'person &lt; leftOver ? share + 1',
+  }),
+  passed: each(
+    printed(result({ rust: fixed('rust.ansi'), java: fixed('java.ansi'), kotlin: fixed('kotlin.ansi'), swift: fixed('swift.ansi') })),
+    (html) => html.replaceAll('class="tg"', 'class="ok"').replace(/1 passed/, '<span class="ok">$&</span>'),
+  ),
 };
 
 /** The calendar that forgets every 400th year. */

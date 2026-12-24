@@ -90,6 +90,8 @@ button {
 .tc { color: #86cbd8; }
 .td { color: #a29b9c; }
 .tg { color: #b5c98e; }
+/* What passed, on the fixed bill: green at a glance. */
+.ok { color: #7ee08a; font-weight: 700; }
 .jk { color: #9e1b34; }
 .jc { color: #6f6661; }
 .js { color: #5d7136; }

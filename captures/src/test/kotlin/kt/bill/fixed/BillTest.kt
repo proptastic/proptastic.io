@@ -6,9 +6,16 @@ import io.proptastic.Proptastic.longs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** The first people pay the leftover cents, so the shares add up to the bill. */
-fun split(totalInCents: Long, people: Int): List<Long> =
-    List(people) { totalInCents / people + if (it < totalInCents % people) 1 else 0 }
+// snippet: bill-fixed
+/** Each person's share. The first few pay the leftover cents. */
+fun split(totalInCents: Long, people: Int): List<Long> {
+    val share = totalInCents / people
+    val leftOver = totalInCents % people
+    return List(people) { person ->
+        if (person < leftOver) share + 1 else share
+    }
+}
+// end snippet
 
 /** The property once the bill is fixed, its pin kept: it passes. */
 class BillTest {

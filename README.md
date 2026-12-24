@@ -85,6 +85,12 @@ Every sample has a side for Rust, Java, Kotlin and Swift, and the switch shows o
 Pin the release, not `main`, which prints what isn't out yet: the branch `site/<version>` in each
 repository is that release with only the site's examples changed. After a release, pin its tag.
 
+**The fixed bill**, which How it works ends on, runs in small projects of its own in
+`captures/fixed/`: `just capture-fixed` puts its code and what its passing run printed in
+`src/captures/fixed/`. Each runs through `proptastic run`, so the command on the PATH (or in
+`$PROPTASTIC`) must be the release the site offers. A new release: bump the version in Rust's `Cargo.toml` and Swift's `Package.swift` there. Java's and
+Kotlin's is the captures' own.
+
 The switch keeps its choice as the docs do, under Starlight's key for its synced tabs. A link to
 the docs carries the side shown, `?edition=rust`; Kotlin's are Java's docs.
 
