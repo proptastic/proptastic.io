@@ -1,19 +1,19 @@
 {
   "repository": "https://github.com/proptastic/proptastic-rs",
   "path": "docs/commands.json",
-  "commit": "8abf2a9ed4149c8b414f468e0984f44a82392d03",
-  "date": "2026-12-09T03:53:34Z",
-  "sha256": "b025cebd963cc62118f6347c767168f6fad86a047bbcd757c3bd8c72acca307e",
+  "commit": "cc2c45170ba275dd55e0e51063a3d1adae95f11c",
+  "date": "2026-12-24T08:06:18Z",
+  "sha256": "0c3aef0da14e0784995104e2e061b9279ece165a4a74a36ecfa71100680f3423",
   "files": [
-    { "path": "docs/run.md", "sha256": "f8d24ccfa5c290ed4551b7697c481bcb69d49625ac2597ee6b90abf27c14c781" },
+    { "path": "docs/run.md", "sha256": "2d3fd35d8643803360945a6ea3e16f2e0a88f68ee43047f075576ea6648fd07d" },
     { "path": "docs/example.md", "sha256": "63cb32ea27e18f0d0480c76b81079923f06871dcc25dbbde15a9d1f44babdd97" },
     { "path": "docs/explain.md", "sha256": "0fc6eb59c39f57cd4c0483a4133ffa3d46211d78840238fa58f1c7ac690392af" },
-    { "path": "docs/corpus.md", "sha256": "4ba0bfa83c90a3985c81b8fda7dfd4525d4c57075830361ab42c4c50339153aa" },
-    { "path": "docs/fuzz.md", "sha256": "25db2340b96142693ddb2aed07d702b4d194151ecb5261a97c6979bfb123a9b5" }
+    { "path": "docs/corpus.md", "sha256": "d3f102b8f37e72f8442064194a1ee806c032d3bc0b8f43a53e1c77184d55259e" },
+    { "path": "docs/fuzz.md", "sha256": "c3e8c1e91a106714f2d901518bf0ab42a45f01ef10aa115dad8b703c8ffb6838" }
   ],
   "served": [
-    { "path": "scripts/install.sh", "at": "install.sh", "sha256": "e6263d86eec4fa0140b9e5aca7b71320bed756c65a74783496de43510ad8119e" },
-    { "path": "scripts/install.ps1", "at": "install.ps1", "sha256": "935f5918e1d95a262a20f480f2712f25ef59880f04dc9256d1deda8345f63c5f" }
+    { "path": "scripts/install.sh", "at": "install.sh", "sha256": "3e756a8dd88091fff49766715d9ea7927b3de025ac4b52a9452d03704c90dfdc" },
+    { "path": "scripts/install.ps1", "at": "install.ps1", "sha256": "f06e7f99a301381203a88902133c8becd9a088b54b087265b59edeb739813134" }
   ],
   "captures": [
     "run/first",
@@ -22,6 +22,7 @@
     "run/maven-first",
     "run/maven-rerun",
     "run/maven-only",
+    "run/swift-first",
     "run/maven-override",
     "run/maven-agent",
     "run/gradle-added",
@@ -39,6 +40,8 @@
     "corpus/merge",
     "corpus/prune",
     "fuzz/found",
+    "fuzz/two-finds",
+    "fuzz/known",
     "fuzz/nothing",
     "fuzz/ctrl-c",
     "fuzz/rounds"

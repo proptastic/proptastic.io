@@ -61,9 +61,17 @@ const commands = [
 const run = cli('run/first');
 const found = cli('fuzz/found');
 // The command that printed the Rust capture, as the capture itself names it in its "search again" hint.
+// The command and its Rust and Swift searches are proptastic-rs's, so both are in its samples.
 const rsFoundText = rustOutput('fuzzing-searches/found');
-const rsFound = rsFoundText.match(/search again: (proptastic fuzz [^\n·]+?)\s*$/m)?.[1];
-if (!rsFound) throw new Error('the Rust fuzz capture no longer names its command: check its "search again" hint');
+const swiftFoundText = rustOutput('fuzzing-searches-swift/found');
+/** The command a capture's "search again" hint names: the one that made it. */
+const searchedBy = (text: string, edition: string): string => {
+  const command = text.match(/search again: (proptastic fuzz [^\n·]+?)\s*$/m)?.[1];
+  if (!command) throw new Error(`the ${edition} fuzz capture no longer names its command: check its "search again" hint`);
+  return command;
+};
+const rsFound = searchedBy(rsFoundText, 'Rust');
+const swiftFound = searchedBy(swiftFoundText, 'Swift');
 
 // A search in three lines: what it found, after how many tries, and its totals.
 const inShort = (text: string) => hang(cliHtml(lines(text, [2, 3, text.split('\n').length - 1])));
@@ -247,7 +255,7 @@ const released = `${badge}; color: #3a4a1c; background: #eaefdf`;
 </div>
 <h3 style="margin: 0; font-size: 26px; letter-spacing: -0.02em; color: #f7f5f4">Coverage</h3>
 <p style="margin: 0; color: #d4cecd; font-size: 16.5px">A guided search keeps the inputs that reach a new branch, and climbs in.</p>
-<Code of={{ rust: inShort(rsFoundText), java: inShort(found.text), kotlin: inShort(found.text), swift: inShort(found.text) }} hang style={tilePre} />
+<Code of={{ rust: inShort(rsFoundText), java: inShort(found.text), kotlin: inShort(found.text), swift: inShort(swiftFoundText) }} hang style={tilePre} />
 <a href={searches[2].href} data-open="coverage" aria-label="Open Coverage" style={tileOpen}></a>
 </article>
 <article class="tile" style={tile}>
@@ -483,8 +491,8 @@ proptastic run --format=jsonl   <span class="jc"># the run as events</span></pre
 <a href={searches[2].href} style="font-weight: 600; padding: 8px 0">Coverage-guided fuzzing</a>
 </div>
 <div style={panelOut}>
-<p style={panelOutHead}><Ed inline><Fragment slot="rust">What it prints: <span style={typed}>{rsFound}</span></Fragment><Fragment slot="java">What it prints: <span style={typed}>{found.command}</span></Fragment><Fragment slot="kotlin">What it prints, here on a Java project: <span style={typed}>{found.command}</span></Fragment><Fragment slot="swift">What it prints, here on a Java project: <span style={typed}>{found.command}</span></Fragment></Ed></p>
-<Code of={{ rust: hang(cliHtml(rsFoundText)), java: searched, kotlin: searched, swift: searched }} hang style="padding: 18px 20px" />
+<p style={panelOutHead}><Ed inline><Fragment slot="rust">What it prints: <span style={typed}>{rsFound}</span></Fragment><Fragment slot="java">What it prints: <span style={typed}>{found.command}</span></Fragment><Fragment slot="kotlin">What it prints, here on a Java project: <span style={typed}>{found.command}</span></Fragment><Fragment slot="swift">What it prints: <span style={typed}>{swiftFound}</span></Fragment></Ed></p>
+<Code of={{ rust: hang(cliHtml(rsFoundText)), java: searched, kotlin: searched, swift: hang(cliHtml(swiftFoundText)) }} hang style="padding: 18px 20px" />
 </div>
 </div>
 
