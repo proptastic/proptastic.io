@@ -125,3 +125,10 @@ export const swiftSnippet = (name: string) => found(SWIFT.snippets[name], `Swift
 
 /** What the Swift property captured as `name` printed, with its escapes where it was captured in colour. */
 export const swiftOutput = (name: string) => found(SWIFT.coloured?.[name] ?? SWIFT.outputs[name], `Swift capture ${name}: just pin-swift`);
+
+// The fixed bill, which every edition runs in a project of its own (scripts/capture-fixed.sh):
+// its code, bill.<extension>, and what its passing run printed, <edition>.ansi.
+const FIXED = import.meta.glob('../captures/fixed/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+/** The file `name` of the fixed bill's captures. */
+export const fixed = (name: string) => found(FIXED[`../captures/fixed/${name}`], `capture fixed/${name}: just capture-fixed`);

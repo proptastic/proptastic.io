@@ -1,0 +1,10 @@
+[package]
+name = "bill"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+proptastic = "=1.2.1"
+
+[workspace]

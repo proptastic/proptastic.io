@@ -38,6 +38,11 @@ icons:
 capture *repository:
     sh scripts/capture.sh "$@"
 
+# Runs the fixed bill and captures its pass: just capture-fixed [rust|java|kotlin|swift]
+[group('outputs')]
+capture-fixed *edition:
+    sh scripts/capture-fixed.sh "$@"
+
 # Copies the command's outputs and the installers from a proptastic checkout: just sync-cli [dir]
 [group('outputs')]
 sync-cli *checkout:

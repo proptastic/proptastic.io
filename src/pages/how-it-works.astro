@@ -72,9 +72,24 @@ const patterns = [
 <p style={step}>03 Pin</p>
 <h2 style={h3}>Paste one line, and it runs first, every time</h2>
 <p style={text}>The failure prints the line that keeps it as a test, and the command that draws the same inputs again.</p>
-<p style={text}>Now fix the code: give the leftover cents to the first few people. The pin stays, so the bug can't come back unseen.</p>
 </div>
 <div style={`${shown}; background: #fbf9f7`}><Code of={bill.pinned} /></div>
+</div>
+
+<div style={row}>
+<div style={words}>
+<p style={step}>04 Fix</p>
+<h2 style={h3}>Fix the code, and watch it pass</h2>
+<p style={text}>Give the leftover cents to the first few people, one each. One cent between two is now 1 and 0, and nothing is lost.</p>
+<p style={text}>The pinned bill runs first and holds, then a hundred new ones do too. The pin stays, so the bug can't come back unseen.</p>
+</div>
+<div style="flex: 1.6 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #fbf9f7; border-radius: 16px"><Code of={bill.fixed} /></div>
+<div class="dk" style="background: #141213; border-radius: 16px; color: #d4cecd; overflow: hidden">
+<p style="margin: 0; padding: 12px 24px; border-bottom: 1px solid #353031; font-family: var(--mono); font-size: 13.5px; color: #f7f5f4"><span class="td">$</span> proptastic run</p>
+<Code of={bill.passed} hang />
+</div>
+</div>
 </div>
 </div>
 </section>
