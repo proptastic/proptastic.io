@@ -1,5 +1,5 @@
- [32m✓[0m BillTests/splittingABillKeepsEveryCent()  100 tries · seed 0x3a9b3a170143cbac
+ [32m✓[0m SplitTests/splittingABillKeepsEveryCent()  100 tries · seed 0x3a9b3a170143cbac
 
  Properties  [32m✓[0m 1 passed (1)
-        Ran  swift test --filter 'BillTests.BillTests/splittingABillKeepsEveryCent\('
+        Ran  swift test --filter 'BillTests.SplitTests/splittingABillKeepsEveryCent\('
     Reports  .build/proptastic/report/report.json · .build/proptastic/report/index.html

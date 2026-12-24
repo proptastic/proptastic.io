@@ -1,3 +1,4 @@
+↳ assertEquals(xs.size, sort(xs).size)   SortTest.kt:18
 expected: <2> but was: <1>
 
 [1msortKeepsSize[0m [1;31mfailed[0m after 1 try (seed [36m0x5eed[0m)

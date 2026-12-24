@@ -7,7 +7,7 @@ plugins {
 }
 
 /** The release the site offers, and so the one its outputs come from. */
-val proptastic = "1.2.0"
+val proptastic = "1.3.0"
 
 repositories {
     // A folder holding a proptastic not yet on Maven Central, from proptastic's

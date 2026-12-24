@@ -6,11 +6,12 @@ task up to date, and runs nothing; and neither build runs only your properties, 
 `proptastic run` runs them through your build all the same, with the settings you ask for, and says
 what each property found.
 
-It runs Gradle and Maven builds for the Java edition, and cargo builds for the Rust edition,
-through nextest instead where `cargo nextest` is installed. The outputs below are the Java
-edition's: each was captured from a real run, on proptastic's quickstart (Gradle), whose `Sort`
-drops duplicates, or on its `sample-maven`, and `tests/e2e/run.rs` holds the command to it, replaying
-the files that run wrote.
+It runs Gradle and Maven builds for the Java edition, cargo builds for the Rust edition, through
+nextest instead where `cargo nextest` is installed, and SwiftPM packages for the Swift edition. The
+outputs below are the Java edition's, but for [a Swift package's](#on-a-swift-package): each was
+captured from a real run, on proptastic's quickstart (Gradle), whose `Sort` drops duplicates, or on
+its `sample-maven`, and `tests/e2e/run.rs` holds the command to it, replaying the files that run
+wrote.
 
 ## The first run
 
@@ -186,6 +187,10 @@ How it selects them, checked on Surefire 3.5's JUnit Platform provider:
   `verify` too, and nothing skips it alone (`skipTests` skips Failsafe as well), so when only
   Failsafe's properties are chosen, `-Dtest='!*'` runs none of the unit tests.
 
+In a build of several modules, Maven is told `--fail-at-end`, so the modules after one that fails
+still run. A module that depends on the one that failed doesn't, as Maven never builds it: fix the
+failure, or run that module alone, `proptastic run <its directory>`.
+
 Surefire runs only classes named as tests, `*Test`, `Test*`, `*Tests` and `*TestCase`, unless the
 pom includes others, so a `*Properties` class doesn't run by default. When a class calls `forAll`,
 no run has registered it, and no `<include>` takes it, `run` says so beside its summary, with the
@@ -195,6 +200,39 @@ include that runs it:
  ! Surefire didn't run ListsProperties, though it calls forAll: it runs only classes named *Test,
    Test*, *Tests or *TestCase unless the pom includes others. To run it, add
    <include>**/*Properties.java</include> to Surefire's <includes> in pom.xml.
+```
+
+## On a Swift package
+
+In a Swift package, `run` runs `swift test`, and once it knows the properties, `swift test
+--filter` for each it runs. A failure's `rerun:` line, and so the `Next:` line, is the command's
+own, as on any build. Captured from a real run, on Linux, of `tests/fixtures/swift-concepts`, the
+seeds page's basket, whose prices add up to 1,000; `tests/e2e/swift.rs` holds the command to it
+with the real `swift`:
+
+```sh
+proptastic run --seed=0x5eed
+```
+
+<!-- output: swift-first -->
+```text
+ Failed ────────────────────────────────────────────────────────────────
+
+  ✗ aBasketCostsUnderAThousand()  counterexample c7936e9ef
+    Expectation failed: (basket.total → 1000) < (1_000 → 1000)
+
+    aBasketCostsUnderAThousand() failed after 1 try (seed 0x5eed)
+      shrunk counterexample: Basket [500, 500]
+                     pin it: .seed(0x5eed)  // no source form for this input
+                      rerun: proptastic run --only='ConceptsTests.ReadingTests/aBasketCostsUnderAThousand()' --seed=0x5eed
+
+ Next: proptastic run --only='ConceptsTests.ReadingTests/aBasketCostsUnderAThousand()' --seed=0x5eed
+
+ Properties  ✗ 1 failed (1)
+        Ran  swift test
+    Reports  .build/proptastic/report/report.json · .build/proptastic/report/index.html
+
+registered 1 property; later runs run only those
 ```
 
 ## When the build wins
@@ -313,7 +351,7 @@ go to the build as they are: `proptastic run -- --offline`.
 ## A property added later
 
 Once the manifest exists, a run runs only the properties it names, so a property written after it
-wouldn't run. So when `proptastic run` is given no `--only` or `--at`, it also runs, whole, each
+wouldn't run. So when `proptastic run` is given no `--only`, `--at` or `--skip`, it also runs, whole, each
 test class whose source calls `forAll` and has changed since its module's manifest was written:
 under the task of a property it has, or, on Gradle, the task its source set is named for
 (`src/docsTest` runs under `docsTest`). Whatever properties they add are registered, and the
@@ -329,7 +367,7 @@ sources. Captured after adding `holdsAgain` to `SortTest` and a new `NewProperti
  ✓ SortTest#holdsAgain      100 tries · seed 0x55285bacf9393c52
 
  Properties  ✓ 5 passed (5)
-        Ran  ./gradlew :app:test --rerun --tests app.AppTest.appHolds :core:docsTest --rerun --tests core.DocsProperties.docsHold :core:test --rerun --tests core.SortTest.holds --tests core.NewProperties --tests core.SortTest
+        Ran  ./gradlew :app:test --rerun --tests app.AppTest.appHolds :core:docsTest --rerun --tests core.DocsProperties.docsHold :core:test --rerun --tests core.SortTest.holds --tests core.NewProperties --tests core.SortTest --continue
     Reports  build/proptastic/report/report.json · build/proptastic/report/index.html
 
 registered 2 new properties: core.NewProperties#added(), core.SortTest#holdsAgain()
@@ -343,23 +381,51 @@ after `--` on cargo, so the other binaries chosen run whole that once too, or
 library's, as the library names them.
 
 A property in the manifest that the build ran no test for is said plainly as `didn't run`, with
-what to do if it's gone or renamed: a run never counts it as a pass.
+what to do if it's gone or renamed: a run never counts it as a pass. When `--only` or `--at` named
+it and the build passed without running it, the test runner selected no test for it, and that's
+what's said: as the error, with the command that ran, when none of those named ran, and as the
+`! didn't run` line, or the agent's `note:`, when others did. The manifest has it, so the filter
+proptastic made from its id is the first suspect, and deleting the manifest only if the test is
+gone or renamed.
 
 ## Choosing properties
 
 - `--only=sortKeepsSize` runs one property: by its id as the manifest has it,
   `SortTest#sortKeepsSize()`; by the name a failure prints, `SortTest#sortKeepsSize`; or by its
   method's name, when only one property has it.
+- `--only='*RoundTrip*'` runs every property with an id or a name the pattern matches. `*` is any
+  run of characters, or none, and it's the only wildcard: a `.`, `(`, `$` or `::` is itself.
 - `--at=src/test/java/SortTest.java:19` runs the property whose `forAll` is on that line.
+- `--skip='*Slow*'` leaves properties out, named or matched as `--only` takes them, whatever
+  `--only` and `--at` choose. With `--skip` alone, every other property runs.
 
-Both can be given more than once. A name or line that matches nothing is an error, with the close
-name or the lines that have a `forAll`: it never runs nothing and calls that a pass.
+Quote a pattern, as a shell reads `*` itself: zsh stops at one that matches no file.
+
+| To choose | Java | Rust | Swift |
+| --- | --- | --- | --- |
+| A package, crate or test target | `'codec.*'` | `'codec *'` | `'CodecTests.*'` |
+| A class, a module or a suite | `'HeaderTest#*'` | `'header::tests::*'` | `'HeaderTests/*'` |
+| A naming convention | `'*RoundTrip*'` | `'*round_trip*'` | `'*roundTrip*'` |
+
+In Rust, `'codec *'` is the unit tests of the crate `codec`, `'codec::*'` the files under its `tests/`
+or a module called `codec`, and `'codec*'` both.
+
+- **A pattern matches a whole name**, so `RoundTrip*` is a name that starts with `RoundTrip`, and
+  `*RoundTrip*` one with it anywhere. Upper and lower case differ.
+- **A property called exactly what you typed wins**, even where its display name has a `*`.
+- **Each can be given more than once**, and a property chosen twice runs once.
+- **A name, pattern, line or `--skip` that matches nothing is an error**, with the close name, a
+  wider pattern or the lines that have a `forAll`; so is a `--skip` that leaves nothing. It never
+  runs nothing and calls that a pass.
+- **A property written since the last run without them isn't run**, even one the pattern would
+  match: run `proptastic run` alone first, to register it.
 
 In a Gradle build of several modules, each module's test task runs only its own properties,
 under the task that ran each one, by the project's path as Gradle says it. A first run asks Gradle
 for the build's projects and their test tasks, and runs every test task, so a property under
 `docsTest` is registered too; later runs ask again only for a build of several modules, where a
-project's directory needn't be its path. Captured on a build whose `:app` is in
+project's directory needn't be its path. Where several test tasks run, Gradle is told `--continue`,
+so a failure in one module leaves none of the others unrun. Captured on a build whose `:app` is in
 `applications/app` and whose `:core` has a `docsTest` task:
 
 <!-- output: gradle-multi -->
@@ -369,7 +435,7 @@ project's directory needn't be its path. Captured on a build whose `:app` is in
  ✓ SortTest#holds           100 tries · seed 0x6523936d5df12694
 
  Properties  ✓ 3 passed (3)
-        Ran  ./gradlew :app:test --rerun --tests app.AppTest.appHolds :core:docsTest --rerun --tests core.DocsProperties.docsHold :core:test --rerun --tests core.SortTest.holds
+        Ran  ./gradlew :app:test --rerun --tests app.AppTest.appHolds :core:docsTest --rerun --tests core.DocsProperties.docsHold :core:test --rerun --tests core.SortTest.holds --continue
     Reports  build/proptastic/report/report.json · build/proptastic/report/index.html
 ```
 

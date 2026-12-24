@@ -8,7 +8,7 @@ export const REPOSITORY_CLI = 'https://github.com/proptastic/proptastic-rs';
 /** The Swift edition, a SwiftPM package: its tag is its version. */
 export const REPOSITORY_SWIFT = 'https://github.com/proptastic/proptastic-swift';
 /** The Swift edition's release, which its own tags number apart from Java's and Rust's. */
-export const SWIFT_VERSION = '1.2.0';
+export const SWIFT_VERSION = '1.3.0';
 export const MUTASTIC = 'https://mutastic.io';
 export const SPECTASTIC = 'https://spectastic.io';
 /** Who holds the copyright, with the people who contributed, as the footer says. */

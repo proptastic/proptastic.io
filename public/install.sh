@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the `proptastic` command, for Gradle, Maven and cargo projects:
+# Installs the `proptastic` command, for Gradle, Maven, cargo and Swift projects:
 #   curl -fsSL https://proptastic.io/install.sh | sh
 # or, from a clone of proptastic-rs:
 #   sh scripts/install.sh
@@ -76,7 +76,7 @@ target() {
 # release at all, GitHub sends it to the list of releases, which is empty: say so, and install
 # nothing.
 latest() {
-  url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$RELEASES/latest") ||
+  url=$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "$RELEASES/latest") ||
     fail "couldn't reach $RELEASES to find the latest release"
   version=${url##*/v}
   case "$version" in
@@ -90,11 +90,14 @@ latest() {
   esac
 }
 
+# Every download asks curl to try again, three times, when the server answers that it's busy or down
+# (a 429 or a 5xx) or takes too long: GitHub does for a moment now and then.
+
 # Checks the download against the release's SHA256SUMS: every release has one. sh has no local
 # variables, so these are named apart from main's.
 verify() {
   file=$1 listed=$2 sums=$3
-  curl -fsSL -o "$sums" "$RELEASES/download/v$VERSION/SHA256SUMS" ||
+  curl -fsSL --retry 3 -o "$sums" "$RELEASES/download/v$VERSION/SHA256SUMS" ||
     fail "couldn't download the release's SHA256SUMS: not installed"
   expected=$(grep " \*\{0,1\}$listed\$" "$sums" | cut -d ' ' -f 1)
   [ -n "$expected" ] || fail "SHA256SUMS doesn't list $listed: not installed"
@@ -151,7 +154,7 @@ main() {
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
   say "downloading $VERSION for $TARGET"
-  curl -fsSL -o "$work/$archive" "$RELEASES/download/v$VERSION/$archive" ||
+  curl -fsSL --retry 3 -o "$work/$archive" "$RELEASES/download/v$VERSION/$archive" ||
     fail "couldn't download $VERSION for $TARGET: is it a release? ($RELEASES)"
   verify "$work/$archive" "$archive" "$work/SHA256SUMS"
 
@@ -171,14 +174,18 @@ main() {
     ln -sf "$home/native-$VERSION/proptastic" "$bin/proptastic"
   fi
 
+  # The Swift library is for Apple's systems and Linux.
+  projects="Gradle, Maven, cargo or Swift"
+  if windows; then projects="Gradle, Maven or cargo"; fi
+
   say "installed $VERSION: $bin/proptastic$exe"
   say "your project needs the proptastic library too: https://docs.proptastic.io/getting-started/install/"
   case ":$PATH:" in
-    *":$bin:"*) say "next, in a Gradle, Maven or cargo project: proptastic run" ;;
+    *":$bin:"*) say "next, in a $projects project: proptastic run" ;;
     *)
       say "$bin isn't on your PATH: add it, then open a new terminal"
       path_line "$bin"
-      say "then, in a Gradle, Maven or cargo project: proptastic run"
+      say "then, in a $projects project: proptastic run"
       ;;
   esac
   if windows; then

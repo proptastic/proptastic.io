@@ -6,7 +6,7 @@ let package = Package(
   name: "bill",
   platforms: [.macOS(.v15)],
   dependencies: [
-    .package(url: "https://github.com/proptastic/proptastic-swift.git", exact: "1.2.1")
+    .package(url: "https://github.com/proptastic/proptastic-swift.git", exact: "1.3.0")
   ],
   targets: [
     .target(name: "Bill"),
